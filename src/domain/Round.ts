@@ -1,0 +1,78 @@
+import { TurnTimer } from './TurnTimer';
+import { SongDeck } from './SongDeck';
+import type { SongCard } from './types';
+
+export type RoundActionRecord = {
+  card: SongCard;
+  outcome: 'GUESSED' | 'SKIPPED';
+};
+
+export class Round {
+  readonly roundNumber: number;
+  readonly activeTeamId: string;
+  readonly hummerId: string;
+  readonly maxSkips: number;
+  readonly timer: TurnTimer;
+  currentCard: SongCard | null = null;
+  history: RoundActionRecord[] = [];
+
+  constructor(params: {
+    roundNumber: number;
+    activeTeamId: string;
+    hummerId: string;
+    durationSec: number;
+    maxSkips: number;
+  }) {
+    if (!Number.isInteger(params.roundNumber) || params.roundNumber < 1) {
+      throw new Error('O número da rodada deve ser positivo.');
+    }
+    if (!Number.isInteger(params.maxSkips) || params.maxSkips < -1) {
+      throw new Error('O limite de pulos deve ser zero ou maior, ou -1 para ilimitado.');
+    }
+    this.roundNumber = params.roundNumber;
+    this.activeTeamId = params.activeTeamId;
+    this.hummerId = params.hummerId;
+    this.maxSkips = params.maxSkips;
+    this.timer = new TurnTimer(params.durationSec);
+  }
+
+  get guessedCards(): SongCard[] {
+    return this.history.filter((item) => item.outcome === 'GUESSED').map((item) => item.card);
+  }
+
+  get skippedCards(): SongCard[] {
+    return this.history.filter((item) => item.outcome === 'SKIPPED').map((item) => item.card);
+  }
+
+  canSkip(): boolean {
+    return this.maxSkips < 0 || this.skippedCards.length < this.maxSkips;
+  }
+
+  drawNextCard(deck: SongDeck): SongCard {
+    this.currentCard = deck.draw();
+    return this.currentCard;
+  }
+
+  markGuessed(deck: SongDeck): SongCard {
+    if (!this.currentCard) throw new Error('Nenhuma carta ativa na rodada.');
+    this.history.push({ card: this.currentCard, outcome: 'GUESSED' });
+    return this.drawNextCard(deck);
+  }
+
+  markSkipped(deck: SongDeck): SongCard {
+    if (!this.currentCard) throw new Error('Nenhuma carta ativa na rodada.');
+    if (!this.canSkip()) throw new Error('Limite de pulos atingido nesta rodada.');
+    this.history.push({ card: this.currentCard, outcome: 'SKIPPED' });
+    return this.drawNextCard(deck);
+  }
+
+  toggleOutcome(cardId: string): void {
+    const item = this.history.find((record) => record.card.id === cardId);
+    if (!item) return;
+    item.outcome = item.outcome === 'GUESSED' ? 'SKIPPED' : 'GUESSED';
+  }
+
+  calculateRoundPoints(): number {
+    return this.guessedCards.length;
+  }
+}
