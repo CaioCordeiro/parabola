@@ -1,4 +1,13 @@
-import type { Player } from './Player';
+import { Player, type PlayerSnapshot } from './Player';
+
+export interface TeamSnapshot {
+  id: string;
+  name: string;
+  color: string;
+  players: PlayerSnapshot[];
+  score: number;
+  currentHummerIndex: number;
+}
 
 export class Team {
   readonly id: string;
@@ -8,12 +17,18 @@ export class Team {
   score: number;
   private currentHummerIndex = 0;
 
-  constructor(params: { id: string; name: string; color: string; players?: Player[] }) {
+  constructor(params: {
+    id: string;
+    name: string;
+    color: string;
+    players?: Player[];
+    score?: number;
+  }) {
     this.id = params.id;
     this.name = params.name;
     this.color = params.color;
     this.players = [...(params.players ?? [])];
-    this.score = 0;
+    this.score = params.score ?? 0;
   }
 
   addPlayer(player: Player): void {
@@ -38,5 +53,28 @@ export class Team {
       throw new Error('A pontuação deve ser um número finito.');
     }
     this.score = Math.max(0, this.score + points);
+  }
+
+  toSnapshot(): TeamSnapshot {
+    return {
+      id: this.id,
+      name: this.name,
+      color: this.color,
+      players: this.players.map((player) => player.toSnapshot()),
+      score: this.score,
+      currentHummerIndex: this.currentHummerIndex,
+    };
+  }
+
+  static fromSnapshot(snapshot: TeamSnapshot): Team {
+    const team = new Team({
+      id: snapshot.id,
+      name: snapshot.name,
+      color: snapshot.color,
+      players: snapshot.players.map(Player.fromSnapshot),
+      score: snapshot.score,
+    });
+    team.currentHummerIndex = snapshot.currentHummerIndex;
+    return team;
   }
 }

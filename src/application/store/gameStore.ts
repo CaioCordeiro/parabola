@@ -1,0 +1,180 @@
+import { createStore, type StoreApi } from 'zustand/vanilla';
+import { GameSession } from '../../domain/GameSession';
+import { Team } from '../../domain/Team';
+import { GameConfig } from '../../domain/GameConfig';
+import type { GameMode, SongPack } from '../../domain/types';
+import { isGameSessionSnapshot, type GameSessionSnapshot } from '../../domain/snapshots';
+
+export const GAME_SESSION_STORAGE_KEY = 'parabola.game-session';
+
+export interface StoragePort {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+export interface CreateSessionOptions {
+  id?: string;
+  roomCode?: string;
+  mode?: GameMode;
+  config?: GameConfig;
+}
+
+export interface GameStoreState {
+  session: GameSession | null;
+  createSession(options?: CreateSessionOptions): void;
+  configureSession(config: GameConfig): void;
+  addTeam(team: Team): void;
+  startSession(packs: SongPack[]): void;
+  startNextRound(): void;
+  markGuessed(): void;
+  markSkipped(): void;
+  tickTimer(deltaMs: number): boolean;
+  endActiveRound(): void;
+  toggleOutcome(cardId: string): void;
+  commitRoundAndAdvance(): void;
+  clearSession(): void;
+}
+
+function resolveLocalStorage(): StoragePort {
+  const storage = globalThis.localStorage;
+  if (!storage) {
+    throw new Error('O armazenamento local não está disponível neste ambiente.');
+  }
+  return storage;
+}
+
+function readSession(storage: StoragePort): GameSession | null {
+  const serialized = storage.getItem(GAME_SESSION_STORAGE_KEY);
+  if (serialized === null) return null;
+
+  try {
+    const snapshot: unknown = JSON.parse(serialized);
+    if (!isGameSessionSnapshot(snapshot)) {
+      throw new Error('O formato da partida salva é inválido.');
+    }
+    return GameSession.fromSnapshot(snapshot);
+  } catch (cause) {
+    throw new Error(
+      'Não foi possível ler a partida salva. Limpe os dados locais para iniciar uma nova partida.',
+      { cause },
+    );
+  }
+}
+
+function serializeSession(session: GameSession): string {
+  const snapshot: GameSessionSnapshot = session.toSnapshot();
+  return JSON.stringify(snapshot);
+}
+
+export function createGameStore(
+  storage: StoragePort = resolveLocalStorage(),
+): StoreApi<GameStoreState> {
+  const initialSession = readSession(storage);
+
+  return createStore<GameStoreState>((set, get) => {
+    const updateSession = <Result>(update: (session: GameSession) => Result): Result => {
+      const current = get().session;
+      if (!current) throw new Error('Não existe uma partida ativa.');
+
+      const next = GameSession.fromSnapshot(current.toSnapshot());
+      const result = update(next);
+      storage.setItem(GAME_SESSION_STORAGE_KEY, serializeSession(next));
+      set({ session: next });
+      return result;
+    };
+
+    return {
+      session: initialSession,
+      createSession(options = {}) {
+        if (get().session) {
+          throw new Error('Encerre ou limpe a partida atual antes de criar outra.');
+        }
+        const session = new GameSession({
+          id: options.id ?? globalThis.crypto.randomUUID(),
+          roomCode: options.roomCode ?? '',
+          mode: options.mode ?? 'PASS_AND_PLAY',
+          config: options.config ?? new GameConfig(),
+        });
+        storage.setItem(GAME_SESSION_STORAGE_KEY, serializeSession(session));
+        set({ session });
+      },
+      configureSession(config) {
+        updateSession((session) => {
+          if (session.status !== 'LOBBY') {
+            throw new Error('As regras só podem ser alteradas no lobby.');
+          }
+          session.config = new GameConfig({
+            roundDurationSec: config.roundDurationSec,
+            targetScore: config.targetScore,
+            maxSkipsPerRound: config.maxSkipsPerRound,
+            selectedPackIds: [...config.selectedPackIds],
+            difficulty: config.difficulty,
+            allowMelodyPreview: config.allowMelodyPreview,
+          });
+        });
+      },
+      addTeam(team) {
+        updateSession((session) => session.addTeam(Team.fromSnapshot(team.toSnapshot())));
+      },
+      startSession(packs) {
+        updateSession((session) => session.startSession(packs));
+      },
+      startNextRound() {
+        updateSession((session) => {
+          session.startNextRound();
+        });
+      },
+      markGuessed() {
+        updateSession((session) => {
+          if (session.status !== 'IN_ROUND') {
+            throw new Error('Não há rodada ativa para marcar uma resposta.');
+          }
+          const round = session.getCurrentRound();
+          if (!round) throw new Error('Não há rodada ativa para marcar uma resposta.');
+          round.markGuessed(session.deck);
+        });
+      },
+      markSkipped() {
+        updateSession((session) => {
+          if (session.status !== 'IN_ROUND') {
+            throw new Error('Não há rodada ativa para pular uma carta.');
+          }
+          const round = session.getCurrentRound();
+          if (!round) throw new Error('Não há rodada ativa para pular uma carta.');
+          round.markSkipped(session.deck);
+        });
+      },
+      tickTimer(deltaMs) {
+        return updateSession((session) => {
+          if (session.status !== 'IN_ROUND') {
+            throw new Error('O cronômetro só pode avançar durante uma rodada.');
+          }
+          const round = session.getCurrentRound();
+          if (!round) throw new Error('Não há rodada ativa para avançar o cronômetro.');
+          return round.timer.tick(deltaMs);
+        });
+      },
+      endActiveRound() {
+        updateSession((session) => session.endActiveRound());
+      },
+      toggleOutcome(cardId) {
+        updateSession((session) => {
+          if (session.status !== 'ROUND_SUMMARY') {
+            throw new Error('Os resultados só podem ser corrigidos no resumo da rodada.');
+          }
+          const round = session.getCurrentRound();
+          if (!round) throw new Error('Não há resumo de rodada para corrigir.');
+          round.toggleOutcome(cardId);
+        });
+      },
+      commitRoundAndAdvance() {
+        updateSession((session) => session.commitRoundAndAdvance());
+      },
+      clearSession() {
+        storage.removeItem(GAME_SESSION_STORAGE_KEY);
+        set({ session: null });
+      },
+    };
+  });
+}

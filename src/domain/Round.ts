@@ -1,5 +1,6 @@
 import { TurnTimer } from './TurnTimer';
 import { SongDeck } from './SongDeck';
+import type { RoundSnapshot } from './snapshots';
 import type { SongCard } from './types';
 
 export type RoundActionRecord = {
@@ -74,5 +75,38 @@ export class Round {
 
   calculateRoundPoints(): number {
     return this.guessedCards.length;
+  }
+
+  toSnapshot(): RoundSnapshot {
+    return {
+      roundNumber: this.roundNumber,
+      activeTeamId: this.activeTeamId,
+      hummerId: this.hummerId,
+      maxSkips: this.maxSkips,
+      currentCard: this.currentCard ? { ...this.currentCard } : null,
+      history: this.history.map((item) => ({
+        card: { ...item.card },
+        outcome: item.outcome,
+      })),
+      timer: this.timer.toSnapshot(),
+    };
+  }
+
+  static fromSnapshot(snapshot: RoundSnapshot): Round {
+    const round = new Round({
+      roundNumber: snapshot.roundNumber,
+      activeTeamId: snapshot.activeTeamId,
+      hummerId: snapshot.hummerId,
+      durationSec: snapshot.timer.durationSec,
+      maxSkips: snapshot.maxSkips,
+    });
+    round.currentCard = snapshot.currentCard ? { ...snapshot.currentCard } : null;
+    round.history = snapshot.history.map((item) => ({
+      card: { ...item.card },
+      outcome: item.outcome,
+    }));
+    round.timer.remainingMs = snapshot.timer.remainingMs;
+    round.timer.isRunning = snapshot.timer.isRunning;
+    return round;
   }
 }

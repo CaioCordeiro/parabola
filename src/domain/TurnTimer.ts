@@ -1,3 +1,9 @@
+export interface TurnTimerSnapshot {
+  durationSec: number;
+  remainingMs: number;
+  isRunning: boolean;
+}
+
 export class TurnTimer {
   readonly durationSec: number;
   remainingMs: number;
@@ -35,5 +41,20 @@ export class TurnTimer {
       return true;
     }
     return false;
+  }
+
+  toSnapshot(): TurnTimerSnapshot {
+    return {
+      durationSec: this.durationSec,
+      remainingMs: this.remainingMs,
+      isRunning: this.isRunning,
+    };
+  }
+
+  static fromSnapshot(snapshot: TurnTimerSnapshot): TurnTimer {
+    const timer = new TurnTimer(snapshot.durationSec);
+    timer.remainingMs = snapshot.remainingMs;
+    timer.isRunning = snapshot.isRunning;
+    return timer;
   }
 }

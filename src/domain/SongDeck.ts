@@ -1,5 +1,10 @@
 import type { Difficulty, SongCard, SongPack } from './types';
 
+export interface SongDeckSnapshot {
+  drawPile: SongCard[];
+  discardPile: SongCard[];
+}
+
 export class SongDeck {
   private drawPile: SongCard[] = [];
   private discardPile: SongCard[] = [];
@@ -45,5 +50,19 @@ export class SongDeck {
 
   remainingCount(): number {
     return this.drawPile.length;
+  }
+
+  toSnapshot(): SongDeckSnapshot {
+    return {
+      drawPile: this.drawPile.map((card) => ({ ...card })),
+      discardPile: this.discardPile.map((card) => ({ ...card })),
+    };
+  }
+
+  static fromSnapshot(snapshot: SongDeckSnapshot): SongDeck {
+    const deck = new SongDeck();
+    deck.drawPile = snapshot.drawPile.map((card) => ({ ...card }));
+    deck.discardPile = snapshot.discardPile.map((card) => ({ ...card }));
+    return deck;
   }
 }

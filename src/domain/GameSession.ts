@@ -1,7 +1,8 @@
 import { GameConfig } from './GameConfig';
 import { Round } from './Round';
 import { SongDeck } from './SongDeck';
-import type { Team } from './Team';
+import { Team } from './Team';
+import type { GameSessionSnapshot } from './snapshots';
 import type { GameMode, SessionStatus, SongPack } from './types';
 
 export class GameSession {
@@ -130,5 +131,44 @@ export class GameSession {
 
   getLeaderboard(): Team[] {
     return [...this.teams].sort((a, b) => b.score - a.score);
+  }
+
+  toSnapshot(): GameSessionSnapshot {
+    return {
+      version: 1,
+      id: this.id,
+      roomCode: this.roomCode,
+      mode: this.mode,
+      status: this.status,
+      config: {
+        roundDurationSec: this.config.roundDurationSec,
+        targetScore: this.config.targetScore,
+        maxSkipsPerRound: this.config.maxSkipsPerRound,
+        selectedPackIds: [...this.config.selectedPackIds],
+        difficulty: this.config.difficulty,
+        allowMelodyPreview: this.config.allowMelodyPreview,
+      },
+      teams: this.teams.map((team) => team.toSnapshot()),
+      deck: this.deck.toSnapshot(),
+      rounds: this.rounds.map((round) => round.toSnapshot()),
+      currentTeamIndex: this.currentTeamIndex,
+    };
+  }
+
+  static fromSnapshot(snapshot: GameSessionSnapshot): GameSession {
+    const config = new GameConfig(snapshot.config);
+    if (snapshot.status !== 'LOBBY') config.validate();
+    const session = new GameSession({
+      id: snapshot.id,
+      roomCode: snapshot.roomCode,
+      mode: snapshot.mode,
+      config,
+    });
+    session.status = snapshot.status;
+    session.teams = snapshot.teams.map(Team.fromSnapshot);
+    session.deck = SongDeck.fromSnapshot(snapshot.deck);
+    session.rounds = snapshot.rounds.map(Round.fromSnapshot);
+    session.currentTeamIndex = snapshot.currentTeamIndex;
+    return session;
   }
 }
