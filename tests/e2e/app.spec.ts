@@ -15,6 +15,7 @@ test('welcome screen opens the lobby and prevents an incomplete setup', async ({
 });
 
 test('a valid lobby setup starts a ready game', async ({ page }) => {
+  await page.clock.install();
   await page.goto('/');
   await page.getByRole('button', { name: /começar a jogar/i }).click();
   await page.getByRole('checkbox', { name: /manguebeat & recife/i }).check();
@@ -22,6 +23,7 @@ test('a valid lobby setup starts a ready game', async ({ page }) => {
   await page.getByRole('textbox', { name: /jogador 1 da equipe 1/i }).fill('Ana');
   await page.getByRole('textbox', { name: /nome da equipe 2/i }).fill('Siri');
   await page.getByRole('textbox', { name: /jogador 1 da equipe 2/i }).fill('Bia');
+  await page.getByRole('spinbutton', { name: /duração/i }).fill('15');
   await page.getByRole('button', { name: /iniciar partida/i }).click();
 
   await expect(page.getByRole('heading', { name: /passe o celular para ana/i })).toBeVisible();
@@ -32,6 +34,11 @@ test('a valid lobby setup starts a ready game', async ({ page }) => {
   await expect(page.getByRole('button', { name: /acertou/i })).toBeVisible();
   await expect(page.getByRole('button', { name: /pular/i })).toBeVisible();
   await page.getByRole('button', { name: /acertou/i }).click();
+  await page.clock.runFor(15_000);
+  await expect(page.getByRole('heading', { name: /resumo da rodada/i })).toBeVisible();
+  await expect(page.getByText('1 acerto')).toBeVisible();
+  await page.getByRole('button', { name: /confirmar pontos/i }).click();
+  await expect(page.getByRole('heading', { name: /passe o celular para bia/i })).toBeVisible();
 });
 
 test('the lobby remains usable at a narrow mobile viewport', async ({ page }) => {
