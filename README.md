@@ -1,0 +1,63 @@
+# ParabóLá
+
+Jogo festivo de adivinhação musical, pensado primeiro para jogar offline em um único celular.
+
+## Requisitos
+
+- Node.js 22 LTS
+- npm 10 ou mais recente
+
+Use a versão indicada em `.nvmrc`. Com `nvm`, instale e selecione-a com:
+
+```sh
+nvm install
+nvm use
+```
+
+Se não usa `nvm`, instale Node.js 22 LTS pelo site oficial: <https://nodejs.org/>.
+
+Neste workspace, Node.js está instalado no diretório do usuário. Se `node` não
+estiver no `PATH` do terminal, habilite-o para a sessão:
+
+```sh
+export PATH="$HOME/.local/node-v22.22.1/bin:$PATH"
+```
+
+## Rodar localmente
+
+Na primeira execução, instale as dependências a partir do lockfile:
+
+```sh
+npm ci
+```
+
+Inicie o servidor de desenvolvimento:
+
+```sh
+npm run dev
+```
+
+Abra no navegador o endereço informado pelo Vite (por padrão, <http://localhost:5173>).
+
+## Verificações
+
+```sh
+npm test       # testes unitários
+npm run typecheck
+npm run build  # typecheck e build de produção
+npm run check  # executa testes, typecheck e build
+npm run preview
+```
+
+## Contribuir
+
+Cada commit deve deixar o projeto instalável, testável e executável; não inclua
+estados intermediários com testes falhando ou build quebrado. Antes de criar um
+commit, execute `npm ci` e `npm run check`. Mudanças de comportamento devem
+incluir testes para o comportamento novo.
+
+## Solução de problemas
+
+- Se as dependências estiverem ausentes ou inconsistentes, execute `npm ci` novamente.
+- Se a porta padrão estiver ocupada, execute `npm run dev -- --port 5174` e abra o endereço que o Vite informar.
+- Use `node --version` e `npm --version` para conferir os requisitos acima.
