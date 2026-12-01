@@ -1,7 +1,12 @@
 import { useState } from 'react';
+import LobbyScreen from './ui/screens/LobbyScreen';
 
 function App() {
-  const [notice, setNotice] = useState('');
+  const [showLobby, setShowLobby] = useState(false);
+
+  if (showLobby) {
+    return <LobbyScreen onBack={() => setShowLobby(false)} />;
+  }
 
   return (
     <main className="welcome">
@@ -15,16 +20,11 @@ function App() {
         </p>
         <button
           className="welcome__button"
-          onClick={() => setNotice('A configuração da partida chega na próxima etapa.')}
+          onClick={() => setShowLobby(true)}
           type="button"
         >
           Começar a jogar
         </button>
-        {notice && (
-          <p aria-live="polite" className="welcome__notice" role="status">
-            {notice}
-          </p>
-        )}
       </div>
       <div aria-hidden="true" className="welcome__signal">
         <span />

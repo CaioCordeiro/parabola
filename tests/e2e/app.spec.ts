@@ -1,10 +1,40 @@
 import { expect, test } from '@playwright/test';
 
-test('welcome screen loads and its primary action responds', async ({ page }) => {
+test('welcome screen opens the lobby and prevents an incomplete setup', async ({ page }) => {
   await page.goto('/');
 
   await expect(page).toHaveTitle(/ParabóLá/);
   await expect(page.getByRole('heading', { name: 'ParabóLá' })).toBeVisible();
   await page.getByRole('button', { name: /começar a jogar/i }).click();
-  await expect(page.getByRole('status')).toContainText(/configuração da partida/i);
+  await expect(page.getByRole('heading', { name: /configurar partida/i })).toBeVisible();
+  const startButton = page.getByRole('button', { name: /iniciar partida/i });
+  await expect(startButton).toBeDisabled();
+  await page.getByRole('checkbox', { name: /manguebeat & recife/i }).check();
+  await page.getByRole('textbox', { name: /nome da equipe 1/i }).fill('');
+  await expect(startButton).toBeDisabled();
+});
+
+test('a valid lobby setup starts a ready game', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /começar a jogar/i }).click();
+  await page.getByRole('checkbox', { name: /manguebeat & recife/i }).check();
+  await page.getByRole('textbox', { name: /nome da equipe 1/i }).fill('Caranguejos');
+  await page.getByRole('textbox', { name: /jogador 1 da equipe 1/i }).fill('Ana');
+  await page.getByRole('textbox', { name: /nome da equipe 2/i }).fill('Siri');
+  await page.getByRole('textbox', { name: /jogador 1 da equipe 2/i }).fill('Bia');
+  await page.getByRole('button', { name: /iniciar partida/i }).click();
+
+  await expect(page.getByRole('status')).toContainText(/partida pronta/i);
+});
+
+test('the lobby remains usable at a narrow mobile viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await page.getByRole('button', { name: /começar a jogar/i }).click();
+
+  await expect(page.getByRole('heading', { name: /configurar partida/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /iniciar partida/i })).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    .toBe(true);
 });

@@ -12,11 +12,11 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: /começar a jogar/i })).toBeVisible();
   });
 
-  it('explains that game setup is coming when the primary action is selected', () => {
+  it('opens the lobby when the primary action is selected', () => {
     render(<App />);
 
     fireEvent.click(screen.getByRole('button', { name: /começar a jogar/i }));
 
-    expect(screen.getByRole('status')).toHaveTextContent(/configuração da partida/i);
+    expect(screen.getByRole('heading', { name: /configurar partida/i })).toBeVisible();
   });
 });

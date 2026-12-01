@@ -25,6 +25,7 @@ export interface GameStoreState {
   createSession(options?: CreateSessionOptions): void;
   configureSession(config: GameConfig): void;
   addTeam(team: Team): void;
+  setupLobby(config: GameConfig, teams: Team[], packs: SongPack[]): void;
   startSession(packs: SongPack[]): void;
   startNextRound(): void;
   markGuessed(): void;
@@ -116,6 +117,26 @@ export function createGameStore(
       },
       addTeam(team) {
         updateSession((session) => session.addTeam(Team.fromSnapshot(team.toSnapshot())));
+      },
+      setupLobby(config, teams, packs) {
+        updateSession((session) => {
+          if (session.status !== 'LOBBY') {
+            throw new Error('A configuração da partida só pode ser concluída no lobby.');
+          }
+          if (session.teams.length > 0) {
+            throw new Error('Remova as equipes atuais antes de configurar a partida novamente.');
+          }
+          session.config = new GameConfig({
+            roundDurationSec: config.roundDurationSec,
+            targetScore: config.targetScore,
+            maxSkipsPerRound: config.maxSkipsPerRound,
+            selectedPackIds: [...config.selectedPackIds],
+            difficulty: config.difficulty,
+            allowMelodyPreview: config.allowMelodyPreview,
+          });
+          session.teams = teams.map((team) => Team.fromSnapshot(team.toSnapshot()));
+          session.startSession(packs);
+        });
       },
       startSession(packs) {
         updateSession((session) => session.startSession(packs));
