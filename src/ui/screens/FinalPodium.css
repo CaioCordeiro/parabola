@@ -1,0 +1,135 @@
+.podium {
+  display: grid;
+  width: min(100%, 48rem);
+  min-height: 100vh;
+  align-content: center;
+  gap: 1.25rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 5vw, 3rem);
+}
+
+.podium__header {
+  text-align: center;
+}
+
+.podium__eyebrow {
+  margin: 0 0 0.4rem;
+  color: #f6a63b;
+  font-size: 0.78rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.podium__header h1 {
+  margin: 0;
+  color: #ffcc67;
+  font-size: clamp(2.5rem, 10vw, 4.5rem);
+  letter-spacing: -0.07em;
+}
+
+.podium__winner {
+  margin: 0.9rem 0 0;
+  color: #70b77e;
+  font-size: clamp(1.2rem, 4vw, 1.65rem);
+  font-weight: 850;
+}
+
+.podium__section {
+  padding: 1.25rem;
+  border: 1px solid rgb(247 243 232 / 14%);
+  border-radius: 1.25rem;
+  background: rgb(247 243 232 / 4%);
+}
+
+.podium__section h2 {
+  margin: 0 0 0.9rem;
+  font-size: 1.15rem;
+}
+
+.podium__standings {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.podium__team {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.9rem;
+  border-radius: 0.8rem;
+  background: rgb(247 243 232 / 5%);
+}
+
+.podium__team:first-child {
+  background: rgb(255 204 103 / 10%);
+}
+
+.podium__place {
+  color: #ffcc67;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.podium__team-info {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.podium__team-info strong {
+  overflow-wrap: anywhere;
+}
+
+.podium__team-info span {
+  color: #c8d5ca;
+  font-size: 0.78rem;
+}
+
+.podium__score {
+  color: #ffcc67;
+  font-variant-numeric: tabular-nums;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.podium__new-game {
+  width: 100%;
+  min-height: 3.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: #f6a63b;
+  color: #102a2a;
+  cursor: pointer;
+  font-weight: 850;
+}
+
+.podium__new-game:focus-visible {
+  outline: 3px solid #f7f3e8;
+  outline-offset: 4px;
+}
+
+.podium__error {
+  margin: 0;
+  color: #ffc0aa;
+  text-align: center;
+}
+
+@media (max-width: 420px) {
+  .podium {
+    padding: 1rem;
+  }
+
+  .podium__section {
+    padding: 0.8rem;
+  }
+
+  .podium__team {
+    gap: 0.55rem;
+    padding: 0.7rem;
+  }
+}

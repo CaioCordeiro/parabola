@@ -3,6 +3,7 @@ import LobbyScreen from './ui/screens/LobbyScreen';
 import ReadyScreen from './ui/screens/ReadyScreen';
 import RoundScreen from './ui/screens/RoundScreen';
 import RoundSummaryScreen from './ui/screens/RoundSummaryScreen';
+import FinalPodium from './ui/screens/FinalPodium';
 
 function App() {
   const [screen, setScreen] = useState<
@@ -32,14 +33,7 @@ function App() {
     );
   }
   if (screen === 'finished') {
-    return (
-      <main className="welcome">
-        <div className="welcome__content">
-          <h1>Partida encerrada</h1>
-          <p className="welcome__description">O pódio chega na próxima etapa.</p>
-        </div>
-      </main>
-    );
+    return <FinalPodium onNewGame={() => setScreen('lobby')} />;
   }
 
   return (
