@@ -9,7 +9,7 @@ describe('GameConfig', () => {
     expect(config.targetScore).toBe(20);
     expect(config.maxSkipsPerRound).toBe(3);
     expect(config.difficulty).toBe('ALL');
-    expect(config.allowMelodyPreview).toBe(true);
+    expect(config).not.toHaveProperty('allowMelodyPreview');
     expect(config.selectedPackIds).toEqual([]);
   });
 

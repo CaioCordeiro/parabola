@@ -111,7 +111,6 @@ export function createGameStore(
             maxSkipsPerRound: config.maxSkipsPerRound,
             selectedPackIds: [...config.selectedPackIds],
             difficulty: config.difficulty,
-            allowMelodyPreview: config.allowMelodyPreview,
           });
         });
       },
@@ -132,7 +131,6 @@ export function createGameStore(
             maxSkipsPerRound: config.maxSkipsPerRound,
             selectedPackIds: [...config.selectedPackIds],
             difficulty: config.difficulty,
-            allowMelodyPreview: config.allowMelodyPreview,
           });
           session.teams = teams.map((team) => Team.fromSnapshot(team.toSnapshot()));
           session.startSession(packs);

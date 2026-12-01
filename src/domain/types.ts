@@ -11,19 +11,13 @@ export type PlayerRole = 'HUMMER' | 'GUESSER';
 
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
 
-export type SfxType = 'hit' | 'skip' | 'countdown' | 'buzzer' | 'victory';
-
 export type HapticType = 'light' | 'success' | 'warning';
 
 export interface SongCard {
   id: string;
   title: string;
-  artist: string;
-  decade: string;
-  genre: string;
+  composer: string;
   difficulty: Difficulty;
-  lyricsHint?: string;
-  previewUrl?: string;
 }
 
 export interface SongPack {

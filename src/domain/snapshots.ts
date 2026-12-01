@@ -17,7 +17,7 @@ export interface RoundSnapshot {
 }
 
 export interface GameSessionSnapshot {
-  version: 1;
+  version: 2;
   id: string;
   roomCode: string;
   mode: GameMode;
@@ -50,12 +50,8 @@ const isSongCard = (value: unknown): value is SongCard =>
   isRecord(value) &&
   isString(value.id) &&
   isString(value.title) &&
-  isString(value.artist) &&
-  isString(value.decade) &&
-  isString(value.genre) &&
-  isDifficulty(value.difficulty) &&
-  (value.lyricsHint === undefined || isString(value.lyricsHint)) &&
-  (value.previewUrl === undefined || isString(value.previewUrl));
+  isString(value.composer) &&
+  isDifficulty(value.difficulty);
 const isPlayerSnapshot = (value: unknown): value is PlayerSnapshot =>
   isRecord(value) &&
   isString(value.id) &&
@@ -114,13 +110,12 @@ const isConfigProps = (value: unknown): value is GameConfigProps =>
   (value.difficulty === 'ALL' ||
     value.difficulty === 'EASY' ||
     value.difficulty === 'MEDIUM' ||
-    value.difficulty === 'HARD') &&
-  typeof value.allowMelodyPreview === 'boolean';
+    value.difficulty === 'HARD');
 
 export function isGameSessionSnapshot(value: unknown): value is GameSessionSnapshot {
   if (
     !isRecord(value) ||
-    value.version !== 1 ||
+    value.version !== 2 ||
     !isString(value.id) ||
     !isString(value.roomCode) ||
     !isGameMode(value.mode) ||

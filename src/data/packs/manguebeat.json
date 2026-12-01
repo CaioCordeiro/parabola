@@ -8,34 +8,62 @@
     {
       "id": "da-lama-ao-caos",
       "title": "Da Lama ao Caos",
-      "artist": "Chico Science & Nação Zumbi",
-      "decade": "1990s",
-      "genre": "Manguebeat",
+      "composer": "Chico Science",
       "difficulty": "MEDIUM"
     },
     {
       "id": "a-praieira",
       "title": "A Praieira",
-      "artist": "Chico Science & Nação Zumbi",
-      "decade": "1990s",
-      "genre": "Manguebeat",
+      "composer": "Chico Science",
       "difficulty": "EASY"
     },
     {
       "id": "manguetown",
       "title": "Manguetown",
-      "artist": "Chico Science & Nação Zumbi",
-      "decade": "1990s",
-      "genre": "Manguebeat",
+      "composer": "Chico Science",
       "difficulty": "MEDIUM"
     },
     {
       "id": "maracatu-atomico",
       "title": "Maracatu Atômico",
-      "artist": "Chico Science & Nação Zumbi",
-      "decade": "1990s",
-      "genre": "Manguebeat",
+      "composer": "Jorge Mautner e Nelson Jacobina",
       "difficulty": "HARD"
+    },
+    {
+      "id": "a-cidade",
+      "title": "A Cidade",
+      "composer": "Chico Science",
+      "difficulty": "EASY"
+    },
+    {
+      "id": "samba-makossa",
+      "title": "Samba Makossa",
+      "composer": "Chico Science",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "id": "rios-pontes-overdrives",
+      "title": "Rios, Pontes & Overdrives",
+      "composer": "Chico Science e Fred 04",
+      "difficulty": "HARD"
+    },
+    {
+      "id": "risoflora",
+      "title": "Risoflora",
+      "composer": "Chico Science",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "id": "computadores-fazem-arte",
+      "title": "Computadores Fazem Arte",
+      "composer": "Fred 04",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "id": "meu-esquema",
+      "title": "Meu Esquema",
+      "composer": "Fred 04",
+      "difficulty": "EASY"
     }
   ]
 }

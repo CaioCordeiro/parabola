@@ -6,9 +6,7 @@ import type { SongCard, SongPack } from './types';
 const cards: SongCard[] = ['one', 'two', 'three'].map((id) => ({
   id,
   title: id,
-  artist: 'Artista',
-  decade: '2000',
-  genre: 'Pop',
+  composer: 'Compositor teste',
   difficulty: 'EASY',
 }));
 const deck = () => {

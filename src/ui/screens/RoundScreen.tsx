@@ -2,19 +2,12 @@ import { useEffect, useState } from 'react';
 import { useStore, type StoreApi } from 'zustand';
 import { gameStore } from '../../application/store/useGameStore';
 import type { GameStoreState } from '../../application/store/gameStore';
-import type { Difficulty } from '../../domain/types';
 import './RoundScreen.css';
 
 interface RoundScreenProps {
   onRoundEnded?: () => void;
   store?: StoreApi<GameStoreState>;
 }
-
-const difficultyLabels: Record<Difficulty, string> = {
-  EASY: 'Fácil',
-  MEDIUM: 'Média',
-  HARD: 'Difícil',
-};
 
 function formatTime(remainingMs: number): string {
   const totalSeconds = Math.ceil(Math.max(0, remainingMs) / 1000);
@@ -74,8 +67,9 @@ function RoundScreen({ onRoundEnded, store = gameStore }: RoundScreenProps) {
 
   const card = round.currentCard;
   const secondsRemaining = Math.ceil(round.timer.remainingMs / 1000);
-  const skipsRemaining =
-    round.maxSkips < 0 ? null : Math.max(0, round.maxSkips - round.skippedCards.length);
+  const skipsRemaining = round.maxSkips < 0
+    ? 'Ilimitados'
+    : `${Math.max(0, round.maxSkips - round.skippedCards.length)} restantes`;
 
   return (
     <main className="round">
@@ -95,12 +89,10 @@ function RoundScreen({ onRoundEnded, store = gameStore }: RoundScreenProps) {
       <section aria-label="Música atual" className="round__card">
         <p className="round__card-label">Cante só no “lá-lá-lá”</p>
         <h1>{card.title}</h1>
-        <p className="round__artist">{card.artist}</p>
-        <div className="round__metadata">
-          <span>{card.decade}</span>
-          <span>{card.genre}</span>
-          <span>{difficultyLabels[card.difficulty]}</span>
-        </div>
+        <p className="round__composer">
+          <span>Compositor</span>
+          {card.composer}
+        </p>
       </section>
 
       <div className="round__actions">
@@ -117,7 +109,7 @@ function RoundScreen({ onRoundEnded, store = gameStore }: RoundScreenProps) {
           onClick={() => handleAction('skip')}
           type="button"
         >
-          {skipsRemaining === null ? 'Pular' : `Pular · ${skipsRemaining} restantes`}
+          Pular · {skipsRemaining}
         </button>
       </div>
       {error && (

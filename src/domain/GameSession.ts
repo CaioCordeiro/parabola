@@ -135,7 +135,7 @@ export class GameSession {
 
   toSnapshot(): GameSessionSnapshot {
     return {
-      version: 1,
+      version: 2,
       id: this.id,
       roomCode: this.roomCode,
       mode: this.mode,
@@ -146,7 +146,6 @@ export class GameSession {
         maxSkipsPerRound: this.config.maxSkipsPerRound,
         selectedPackIds: [...this.config.selectedPackIds],
         difficulty: this.config.difficulty,
-        allowMelodyPreview: this.config.allowMelodyPreview,
       },
       teams: this.teams.map((team) => team.toSnapshot()),
       deck: this.deck.toSnapshot(),

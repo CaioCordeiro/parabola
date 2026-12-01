@@ -65,26 +65,20 @@
   line-height: 0.98;
 }
 
-.round__artist {
+.round__composer {
+  display: grid;
+  gap: 0.3rem;
   margin: 1rem 0 0;
   color: #c8d5ca;
   font-size: clamp(1.1rem, 4vw, 1.5rem);
 }
 
-.round__metadata {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-}
-
-.round__metadata span {
-  padding: 0.45rem 0.75rem;
-  border: 1px solid rgb(247 243 232 / 16%);
-  border-radius: 999px;
-  color: #c8d5ca;
-  font-size: 0.78rem;
+.round__composer span {
+  color: #70b77e;
+  font-size: 0.75rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .round__actions {

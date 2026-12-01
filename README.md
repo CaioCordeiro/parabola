@@ -42,9 +42,13 @@ Abra no navegador o endereço informado pelo Vite (por padrão, <http://localhos
 ## Catálogo inicial
 
 Os pacotes são incluídos no app para uso offline: **Manguebeat & Recife** e
-**Clássicos em domínio público**. As cartas contêm apenas metadados (título,
-artista, década, gênero e dificuldade), sem letras ou gravações. Verifique os
-direitos de qualquer letra ou gravação antes de adicioná-la ao catálogo.
+**Clássicos em domínio público**, com dez músicas cada. Durante a rodada, o
+cantarolador vê apenas o título da música e o compositor. O app não toca música
+nem efeitos sonoros e não inicia buscas; jogadores podem pesquisar por conta
+própria, se quiserem.
+
+As cartas incluem metadados, sem letras ou gravações. Verifique os direitos de
+qualquer letra ou gravação antes de adicioná-la ao catálogo.
 
 ## Verificações
 
@@ -63,7 +67,8 @@ Na primeira execução dos testes de navegador, instale o Chromium do Playwright
 npx playwright install chromium
 ```
 
-O teste E2E inicia o servidor Vite automaticamente. Em ambientes Linux de CI,
+O teste E2E gera o build de produção e inicia o preview automaticamente para
+validar também o service worker e o uso offline. Em ambientes Linux de CI,
 instale também as dependências do navegador com `npx playwright install --with-deps chromium`.
 
 ## Contribuir

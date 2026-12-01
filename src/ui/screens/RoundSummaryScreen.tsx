@@ -75,7 +75,7 @@ function RoundSummaryScreen({
         <li className="summary__card" key={`${card.id}-${outcome}`}>
           <div>
             <strong>{card.title}</strong>
-            <span>{card.artist}</span>
+            <span>{card.composer}</span>
           </div>
           <button
             aria-label={`Marcar como ${outcome === 'GUESSED' ? 'pulada' : 'acerto'}: ${card.title}`}

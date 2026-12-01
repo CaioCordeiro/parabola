@@ -96,11 +96,11 @@ Each item below is a separate increment. The app must pass the runnable checkpoi
 - **Implement:** Build the final podium and basic match statistics.
 - **Verify:** Playwright can complete a minimal game and reach the podium; a new game can be started without stale state.
 
-### 1.9 Sound, feedback, and offline PWA
+### 1.9 Silent gameplay, feedback, and offline PWA
 
-- **TDD:** Test audio and device-feedback ports through fakes: correct events are requested, mute/stop behavior works, and lack of audio support does not break play. Add an offline acceptance test for the app shell and bundled packs after first load.
-- **Implement:** Add Howler-based sound effects, web feedback adapter, and PWA manifest/service-worker caching. Audio must be optional and user-controllable.
-- **Verify:** Core gameplay works with sound muted and with the network unavailable; production build and PWA checks pass; app remains runnable.
+- **TDD:** Test that the round reveals only the song title and composer; test device feedback through fakes. Add an offline acceptance test for the app shell and bundled packs after first load.
+- **Implement:** Do not play music, sound effects, or initiate searches. Show only title and composer so players can rely on what they know or search independently. Add a web feedback adapter and configure PWA manifest/service-worker caching. Expand bundled metadata-only packs with additional recognizable songs.
+- **Verify:** No audio or automatic search is present during gameplay; the app shell and bundled catalog remain usable without a network connection; production build and PWA checks pass.
 
 **MVP exit gate:** A player can launch the app, configure teams and packs, play a complete offline game, correct the round summary, see the final podium, and reload a persisted session. Unit, component, and critical Playwright flows pass.
 

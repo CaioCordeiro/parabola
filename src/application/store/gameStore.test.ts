@@ -31,9 +31,7 @@ const pack: SongPack = {
     (id): SongCard => ({
       id,
       title: id,
-      artist: 'Artista',
-      decade: '2000s',
-      genre: 'Pop',
+      composer: 'Compositor teste',
       difficulty: 'EASY',
     }),
   ),
@@ -114,6 +112,7 @@ describe('game store', () => {
   it('restores a running session with its domain behavior and deck state', () => {
     const storage = new MemoryStorage();
     const store = setupStore(storage);
+    expect(JSON.parse(storage.getItem('parabola.game-session') ?? '{}').version).toBe(2);
     store.getState().startNextRound();
     store.getState().tickTimer(4_000);
     store.getState().markGuessed();
@@ -140,8 +139,13 @@ describe('game store', () => {
     expect(() => createGameStore(storage)).toThrow(/não foi possível ler a partida salva/i);
 
     storage.removeItem('parabola.game-session');
-    storage.setItem('parabola.game-session', JSON.stringify({ version: 2 }));
-    expect(() => createGameStore(storage)).toThrow(/não foi possível ler a partida salva/i);
+    setupStore(storage);
+    const savedSnapshot = JSON.parse(storage.getItem('parabola.game-session') ?? '{}');
+    storage.setItem(
+      'parabola.game-session',
+      JSON.stringify({ ...savedSnapshot, version: 1 }),
+    );
+    expect(() => createGameStore(storage)).toThrow(/limpe os dados locais/i);
 
     storage.removeItem('parabola.game-session');
     const store = setupStore(storage);

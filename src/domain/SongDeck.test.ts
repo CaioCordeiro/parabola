@@ -5,9 +5,7 @@ import type { SongCard, SongPack } from './types';
 const card = (id: string, difficulty: SongCard['difficulty'] = 'EASY'): SongCard => ({
   id,
   title: `Canção ${id}`,
-  artist: 'Artista',
-  decade: '1990',
-  genre: 'Pop',
+  composer: 'Compositor teste',
   difficulty,
 });
 

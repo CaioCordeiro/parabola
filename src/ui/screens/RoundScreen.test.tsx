@@ -27,9 +27,7 @@ const pack: SongPack = {
     (id): SongCard => ({
       id,
       title: `Canção ${id}`,
-      artist: 'Artista',
-      decade: '2000s',
-      genre: 'Pop',
+      composer: 'Compositor teste',
       difficulty: 'EASY',
     }),
   ),
@@ -80,6 +78,9 @@ describe('RoundScreen', () => {
     render(<RoundScreen store={store} />);
 
     expect(screen.getByRole('heading', { name: /canção/i })).toBeVisible();
+    expect(screen.getByText('Compositor teste')).toBeVisible();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByText(/pop|2000s|fácil/i)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /acertou/i }));
 
     expect(store.getState().session?.getCurrentRound()?.history[0].outcome).toBe('GUESSED');

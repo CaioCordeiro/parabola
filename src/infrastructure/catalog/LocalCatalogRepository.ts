@@ -19,30 +19,18 @@ function validateCard(value: unknown, packIndex: number, cardIndex: number): Son
   if (
     !hasText(value.id) ||
     !hasText(value.title) ||
-    !hasText(value.artist) ||
-    !hasText(value.decade) ||
-    !hasText(value.genre)
+    !hasText(value.composer)
   ) {
     throw new Error(`${location} inválida: os dados obrigatórios estão incompletos.`);
   }
   if (!isDifficulty(value.difficulty)) {
     throw new Error(`${location} inválida: dificuldade inválida.`);
   }
-  if (
-    (value.lyricsHint !== undefined && typeof value.lyricsHint !== 'string') ||
-    (value.previewUrl !== undefined && typeof value.previewUrl !== 'string')
-  ) {
-    throw new Error(`${location} inválida: os campos opcionais devem ser textos.`);
-  }
   return {
     id: value.id,
     title: value.title,
-    artist: value.artist,
-    decade: value.decade,
-    genre: value.genre,
+    composer: value.composer,
     difficulty: value.difficulty,
-    ...(value.lyricsHint !== undefined ? { lyricsHint: value.lyricsHint } : {}),
-    ...(value.previewUrl !== undefined ? { previewUrl: value.previewUrl } : {}),
   };
 }
 

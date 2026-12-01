@@ -15,9 +15,7 @@ const testPack: SongPack = {
     (id): SongCard => ({
       id,
       title: id,
-      artist: 'Artista',
-      decade: '2000',
-      genre: 'Pop',
+      composer: 'Compositor teste',
       difficulty: 'EASY',
     }),
   ),

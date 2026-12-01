@@ -12,9 +12,7 @@ const pack: SongPack = {
     {
       id: 'song-one',
       title: 'Canção um',
-      artist: 'Artista',
-      decade: '2000',
-      genre: 'Pop',
+      composer: 'Compositor teste',
       difficulty: 'EASY',
     },
   ],
@@ -28,7 +26,10 @@ describe('LocalCatalogRepository', () => {
       'manguebeat-recife',
       'classicos-em-dominio-publico',
     ]);
-    expect(result.every(({ cards }) => cards.length > 0)).toBe(true);
+    expect(result.map(({ cards }) => cards.length)).toEqual([10, 10]);
+    expect(result.every(({ cards }) => cards.every(({ composer }) => composer.length > 0))).toBe(
+      true,
+    );
   });
 
   it('returns independent copies of loaded packs', async () => {

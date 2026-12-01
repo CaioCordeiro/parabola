@@ -8,41 +8,61 @@
     {
       "id": "ode-a-alegria",
       "title": "Ode à Alegria",
-      "artist": "Ludwig van Beethoven",
-      "decade": "1820s",
-      "genre": "Clássica",
+      "composer": "Ludwig van Beethoven",
       "difficulty": "EASY"
     },
     {
       "id": "para-elise",
       "title": "Für Elise",
-      "artist": "Ludwig van Beethoven",
-      "decade": "1810s",
-      "genre": "Clássica",
+      "composer": "Ludwig van Beethoven",
       "difficulty": "EASY"
     },
     {
       "id": "primavera-quatro-estacoes",
       "title": "Primavera (As Quatro Estações)",
-      "artist": "Antonio Vivaldi",
-      "decade": "1720s",
-      "genre": "Clássica",
+      "composer": "Antonio Vivaldi",
       "difficulty": "MEDIUM"
     },
     {
       "id": "canon-em-re",
       "title": "Cânone em Ré",
-      "artist": "Johann Pachelbel",
-      "decade": "1680s",
-      "genre": "Clássica",
+      "composer": "Johann Pachelbel",
       "difficulty": "MEDIUM"
     },
     {
       "id": "pequena-serenata-noturna",
       "title": "Eine kleine Nachtmusik",
-      "artist": "Wolfgang Amadeus Mozart",
-      "decade": "1780s",
-      "genre": "Clássica",
+      "composer": "Wolfgang Amadeus Mozart",
+      "difficulty": "HARD"
+    },
+    {
+      "id": "toccata-fugue-re-menor",
+      "title": "Tocata e Fuga em Ré Menor",
+      "composer": "Johann Sebastian Bach",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "id": "lago-dos-cisnes",
+      "title": "O Lago dos Cisnes",
+      "composer": "Piotr Ilitch Tchaikovsky",
+      "difficulty": "EASY"
+    },
+    {
+      "id": "marcha-turca",
+      "title": "Marcha Turca",
+      "composer": "Wolfgang Amadeus Mozart",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "id": "danubio-azul",
+      "title": "Danúbio Azul",
+      "composer": "Johann Strauss II",
+      "difficulty": "EASY"
+    },
+    {
+      "id": "voo-besouro",
+      "title": "O Voo do Besouro",
+      "composer": "Nikolai Rimsky-Korsakov",
       "difficulty": "HARD"
     }
   ]

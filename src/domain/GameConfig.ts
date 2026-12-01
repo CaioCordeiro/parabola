@@ -6,7 +6,6 @@ export interface GameConfigProps {
   maxSkipsPerRound: number;
   selectedPackIds: string[];
   difficulty: Difficulty | 'ALL';
-  allowMelodyPreview: boolean;
 }
 
 export class GameConfig {
@@ -15,7 +14,6 @@ export class GameConfig {
   readonly maxSkipsPerRound: number;
   readonly selectedPackIds: string[];
   readonly difficulty: Difficulty | 'ALL';
-  readonly allowMelodyPreview: boolean;
 
   constructor(props: Partial<GameConfigProps> = {}) {
     this.roundDurationSec = props.roundDurationSec ?? 60;
@@ -23,7 +21,6 @@ export class GameConfig {
     this.maxSkipsPerRound = props.maxSkipsPerRound ?? 3;
     this.selectedPackIds = [...(props.selectedPackIds ?? [])];
     this.difficulty = props.difficulty ?? 'ALL';
-    this.allowMelodyPreview = props.allowMelodyPreview ?? true;
   }
 
   validate(): void {

@@ -64,7 +64,33 @@ test('the lobby remains usable at a narrow mobile viewport', async ({ page }) =>
 
   await expect(page.getByRole('button', { name: /acertou/i })).toBeVisible();
   await expect(page.getByRole('button', { name: /pular/i })).toBeVisible();
+  await expect(page.getByText('Compositor')).toBeVisible();
+  await expect(page.getByRole('link')).toHaveCount(0);
+  await expect(page.locator('audio, video')).toHaveCount(0);
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
     .toBe(true);
+});
+
+test('the app shell and bundled music packs load again without a network connection', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+    'href',
+    /manifest\.webmanifest/,
+  );
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'ParabóLá' })).toBeVisible();
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'ParabóLá' })).toBeVisible();
+  await page.getByRole('button', { name: /começar a jogar/i }).click();
+  await expect(page.getByRole('checkbox', { name: /manguebeat & recife/i })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /clássicos em domínio público/i })).toBeVisible();
 });
