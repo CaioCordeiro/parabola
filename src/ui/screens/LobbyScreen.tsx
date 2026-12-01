@@ -18,6 +18,7 @@ interface TeamDraft {
 
 interface LobbyScreenProps {
   onBack?: () => void;
+  onReady?: () => void;
   store?: StoreApi<GameStoreState>;
   catalog?: CatalogRepository;
 }
@@ -36,6 +37,7 @@ function parseDifficulty(value: string): Difficulty | 'ALL' {
 
 function LobbyScreen({
   onBack,
+  onReady,
   store = gameStore,
   catalog = defaultCatalog,
 }: LobbyScreenProps) {
@@ -128,6 +130,7 @@ function LobbyScreen({
       );
       store.getState().setupLobby(config, configuredTeams, selectedPacks);
       setSuccess('Partida pronta! A próxima etapa será a passagem do celular.');
+      onReady?.();
     } catch (error) {
       setSubmitError(
         error instanceof Error ? error.message : 'Não foi possível iniciar a partida.',

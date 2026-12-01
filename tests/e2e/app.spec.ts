@@ -24,7 +24,10 @@ test('a valid lobby setup starts a ready game', async ({ page }) => {
   await page.getByRole('textbox', { name: /jogador 1 da equipe 2/i }).fill('Bia');
   await page.getByRole('button', { name: /iniciar partida/i }).click();
 
-  await expect(page.getByRole('status')).toContainText(/partida pronta/i);
+  await expect(page.getByRole('heading', { name: /passe o celular para ana/i })).toBeVisible();
+  await expect(page.getByText(/atenção, equipe caranguejos/i)).toBeVisible();
+  await page.getByRole('button', { name: /começar rodada/i }).click();
+  await expect(page.getByRole('heading', { name: /rodada iniciada/i })).toBeVisible();
 });
 
 test('the lobby remains usable at a narrow mobile viewport', async ({ page }) => {

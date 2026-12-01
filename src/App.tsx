@@ -1,11 +1,30 @@
 import { useState } from 'react';
 import LobbyScreen from './ui/screens/LobbyScreen';
+import ReadyScreen from './ui/screens/ReadyScreen';
 
 function App() {
-  const [showLobby, setShowLobby] = useState(false);
+  const [screen, setScreen] = useState<'home' | 'lobby' | 'ready' | 'round'>('home');
 
-  if (showLobby) {
-    return <LobbyScreen onBack={() => setShowLobby(false)} />;
+  if (screen === 'lobby') {
+    return (
+      <LobbyScreen
+        onBack={() => setScreen('home')}
+        onReady={() => setScreen('ready')}
+      />
+    );
+  }
+  if (screen === 'ready') {
+    return <ReadyScreen onRoundStarted={() => setScreen('round')} />;
+  }
+  if (screen === 'round') {
+    return (
+      <main className="welcome">
+        <div className="welcome__content">
+          <h1>Rodada iniciada</h1>
+          <p className="welcome__description">A tela da rodada chega na próxima etapa.</p>
+        </div>
+      </main>
+    );
   }
 
   return (
@@ -20,7 +39,7 @@ function App() {
         </p>
         <button
           className="welcome__button"
-          onClick={() => setShowLobby(true)}
+          onClick={() => setScreen('lobby')}
           type="button"
         >
           Começar a jogar
