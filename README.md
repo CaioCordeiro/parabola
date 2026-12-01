@@ -46,8 +46,18 @@ npm test       # testes unitários
 npm run typecheck
 npm run build  # typecheck e build de produção
 npm run check  # executa testes, typecheck e build
+npm run test:e2e # testes de fluxo no Chromium (requer navegador Playwright)
 npm run preview
 ```
+
+Na primeira execução dos testes de navegador, instale o Chromium do Playwright:
+
+```sh
+npx playwright install chromium
+```
+
+O teste E2E inicia o servidor Vite automaticamente. Em ambientes Linux de CI,
+instale também as dependências do navegador com `npx playwright install --with-deps chromium`.
 
 ## Contribuir
 

@@ -40,8 +40,8 @@ The initial scaffold step establishes the exact commands (for example, `npm run 
 ### 0.3 Establish test and quality conventions
 
 - **TDD:** Add a small example unit test and a Playwright smoke journey for opening the app; verify each catches a deliberate failure before restoring the implementation.
-- **Implement:** Configure Vitest and Playwright, npm scripts, and a CI check for typecheck, unit tests, and build. Keep browser tests runnable locally and document their commands in the README.
-- **Verify:** All checks pass after `npm ci`; app remains launchable using the documented local-development instructions.
+- **Implement:** Configure Vitest for unit/component tests under `src/` and Playwright for browser journeys under `tests/e2e/`. Add npm scripts and a CI workflow for typecheck, unit tests, build, and the Chromium smoke journey. Keep browser tests runnable locally and document their commands and browser installation in the README.
+- **Verify:** All checks pass after `npm ci`; the Chromium smoke journey opens the landing screen and exercises its primary action; app remains launchable using the documented local-development instructions.
 
 ## Phase 1 — Offline Pass-and-Play MVP
 
