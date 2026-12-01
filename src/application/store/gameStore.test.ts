@@ -102,6 +102,15 @@ describe('game store', () => {
     expect(store.getState().session?.config.targetScore).toBe(15);
   });
 
+  it('moves an expired timer to the round summary atomically', () => {
+    const store = setupStore(new MemoryStorage());
+    store.getState().startNextRound();
+
+    expect(store.getState().tickTimer(15_000)).toBe(true);
+    expect(store.getState().session?.status).toBe('ROUND_SUMMARY');
+    expect(store.getState().session?.getCurrentRound()?.timer.isRunning).toBe(false);
+  });
+
   it('restores a running session with its domain behavior and deck state', () => {
     const storage = new MemoryStorage();
     const store = setupStore(storage);

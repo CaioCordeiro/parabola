@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import LobbyScreen from './ui/screens/LobbyScreen';
 import ReadyScreen from './ui/screens/ReadyScreen';
+import RoundScreen from './ui/screens/RoundScreen';
 
 function App() {
-  const [screen, setScreen] = useState<'home' | 'lobby' | 'ready' | 'round'>('home');
+  const [screen, setScreen] = useState<'home' | 'lobby' | 'ready' | 'round' | 'summary'>('home');
 
   if (screen === 'lobby') {
     return (
@@ -17,11 +18,14 @@ function App() {
     return <ReadyScreen onRoundStarted={() => setScreen('round')} />;
   }
   if (screen === 'round') {
+    return <RoundScreen onRoundEnded={() => setScreen('summary')} />;
+  }
+  if (screen === 'summary') {
     return (
       <main className="welcome">
         <div className="welcome__content">
-          <h1>Rodada iniciada</h1>
-          <p className="welcome__description">A tela da rodada chega na próxima etapa.</p>
+          <h1>Rodada encerrada</h1>
+          <p className="welcome__description">A conferência dos pontos chega na próxima etapa.</p>
         </div>
       </main>
     );

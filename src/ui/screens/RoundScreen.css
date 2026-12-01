@@ -1,0 +1,150 @@
+.round {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  padding: clamp(1.25rem, 5vw, 2rem);
+}
+
+.round__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.round__team {
+  margin: 0;
+  color: #c8d5ca;
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.round__timer {
+  min-width: 5.4rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgb(247 243 232 / 18%);
+  border-radius: 999px;
+  color: #ffcc67;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 850;
+  text-align: center;
+}
+
+.round__timer--urgent {
+  border-color: #e06436;
+  background: rgb(224 100 54 / 16%);
+  color: #ffab8b;
+}
+
+.round__card {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  padding: 2rem 0 7rem;
+  text-align: center;
+}
+
+.round__card-label {
+  margin: 0 0 1rem;
+  color: #70b77e;
+  font-size: 0.8rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.round__card h1 {
+  max-width: 42rem;
+  margin: 0;
+  color: #ffcc67;
+  font-size: clamp(2.8rem, 12vw, 6rem);
+  font-weight: 900;
+  letter-spacing: -0.07em;
+  line-height: 0.98;
+}
+
+.round__artist {
+  margin: 1rem 0 0;
+  color: #c8d5ca;
+  font-size: clamp(1.1rem, 4vw, 1.5rem);
+}
+
+.round__metadata {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.round__metadata span {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid rgb(247 243 232 / 16%);
+  border-radius: 999px;
+  color: #c8d5ca;
+  font-size: 0.78rem;
+}
+
+.round__actions {
+  position: sticky;
+  bottom: 1rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  width: min(100%, 38rem);
+  margin: 0 auto;
+}
+
+.round__actions button {
+  min-height: 3.75rem;
+  padding: 0.8rem;
+  border: 0;
+  border-radius: 1rem;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 850;
+}
+
+.round__guess {
+  background: #70b77e;
+  color: #102a2a;
+}
+
+.round__skip {
+  background: #f6a63b;
+  color: #102a2a;
+}
+
+.round__actions button:disabled {
+  background: #526461;
+  color: #bdc9c4;
+  cursor: not-allowed;
+}
+
+.round__actions button:focus-visible {
+  outline: 3px solid #f7f3e8;
+  outline-offset: 3px;
+}
+
+.round__error {
+  margin: 1rem 0 0;
+  color: #ffc0aa;
+  text-align: center;
+}
+
+@media (max-width: 420px) {
+  .round {
+    padding: 1rem;
+  }
+
+  .round__actions {
+    gap: 0.5rem;
+  }
+
+  .round__actions button {
+    min-height: 3.25rem;
+    font-size: 0.92rem;
+  }
+}

@@ -173,7 +173,9 @@ export function createGameStore(
           }
           const round = session.getCurrentRound();
           if (!round) throw new Error('Não há rodada ativa para avançar o cronômetro.');
-          return round.timer.tick(deltaMs);
+          const expired = round.timer.tick(deltaMs);
+          if (expired) session.endActiveRound();
+          return expired;
         });
       },
       endActiveRound() {

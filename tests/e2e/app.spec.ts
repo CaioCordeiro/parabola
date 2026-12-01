@@ -27,7 +27,11 @@ test('a valid lobby setup starts a ready game', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /passe o celular para ana/i })).toBeVisible();
   await expect(page.getByText(/atenção, equipe caranguejos/i)).toBeVisible();
   await page.getByRole('button', { name: /começar rodada/i }).click();
-  await expect(page.getByRole('heading', { name: /rodada iniciada/i })).toBeVisible();
+  await expect(page.getByRole('region', { name: /música atual/i })).toBeVisible();
+  await expect(page.getByRole('timer')).toContainText(/\d{2}:\d{2}/);
+  await expect(page.getByRole('button', { name: /acertou/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /pular/i })).toBeVisible();
+  await page.getByRole('button', { name: /acertou/i }).click();
 });
 
 test('the lobby remains usable at a narrow mobile viewport', async ({ page }) => {
@@ -36,7 +40,12 @@ test('the lobby remains usable at a narrow mobile viewport', async ({ page }) =>
   await page.getByRole('button', { name: /começar a jogar/i }).click();
 
   await expect(page.getByRole('heading', { name: /configurar partida/i })).toBeVisible();
-  await expect(page.getByRole('button', { name: /iniciar partida/i })).toBeVisible();
+  await page.getByRole('checkbox', { name: /manguebeat & recife/i }).check();
+  await page.getByRole('button', { name: /iniciar partida/i }).click();
+  await page.getByRole('button', { name: /começar rodada/i }).click();
+
+  await expect(page.getByRole('button', { name: /acertou/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /pular/i })).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
     .toBe(true);
