@@ -39,6 +39,13 @@ npm run dev
 
 Abra no navegador o endereço informado pelo Vite (por padrão, <http://localhost:5173>).
 
+## Catálogo inicial
+
+Os pacotes são incluídos no app para uso offline: **Manguebeat & Recife** e
+**Clássicos em domínio público**. As cartas contêm apenas metadados (título,
+artista, década, gênero e dificuldade), sem letras ou gravações. Verifique os
+direitos de qualquer letra ou gravação antes de adicioná-la ao catálogo.
+
 ## Verificações
 
 ```sh

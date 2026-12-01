@@ -1,0 +1,41 @@
+{
+  "id": "manguebeat-recife",
+  "name": "Manguebeat & Recife",
+  "description": "Clássicos do movimento musical pernambucano.",
+  "themeColor": "#e06436",
+  "isCustom": false,
+  "cards": [
+    {
+      "id": "da-lama-ao-caos",
+      "title": "Da Lama ao Caos",
+      "artist": "Chico Science & Nação Zumbi",
+      "decade": "1990s",
+      "genre": "Manguebeat",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "id": "a-praieira",
+      "title": "A Praieira",
+      "artist": "Chico Science & Nação Zumbi",
+      "decade": "1990s",
+      "genre": "Manguebeat",
+      "difficulty": "EASY"
+    },
+    {
+      "id": "manguetown",
+      "title": "Manguetown",
+      "artist": "Chico Science & Nação Zumbi",
+      "decade": "1990s",
+      "genre": "Manguebeat",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "id": "maracatu-atomico",
+      "title": "Maracatu Atômico",
+      "artist": "Chico Science & Nação Zumbi",
+      "decade": "1990s",
+      "genre": "Manguebeat",
+      "difficulty": "HARD"
+    }
+  ]
+}

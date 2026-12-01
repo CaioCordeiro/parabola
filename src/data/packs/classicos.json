@@ -1,0 +1,49 @@
+{
+  "id": "classicos-em-dominio-publico",
+  "name": "Clássicos em domínio público",
+  "description": "Melodias conhecidas de compositores clássicos.",
+  "themeColor": "#397a64",
+  "isCustom": false,
+  "cards": [
+    {
+      "id": "ode-a-alegria",
+      "title": "Ode à Alegria",
+      "artist": "Ludwig van Beethoven",
+      "decade": "1820s",
+      "genre": "Clássica",
+      "difficulty": "EASY"
+    },
+    {
+      "id": "para-elise",
+      "title": "Für Elise",
+      "artist": "Ludwig van Beethoven",
+      "decade": "1810s",
+      "genre": "Clássica",
+      "difficulty": "EASY"
+    },
+    {
+      "id": "primavera-quatro-estacoes",
+      "title": "Primavera (As Quatro Estações)",
+      "artist": "Antonio Vivaldi",
+      "decade": "1720s",
+      "genre": "Clássica",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "id": "canon-em-re",
+      "title": "Cânone em Ré",
+      "artist": "Johann Pachelbel",
+      "decade": "1680s",
+      "genre": "Clássica",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "id": "pequena-serenata-noturna",
+      "title": "Eine kleine Nachtmusik",
+      "artist": "Wolfgang Amadeus Mozart",
+      "decade": "1780s",
+      "genre": "Clássica",
+      "difficulty": "HARD"
+    }
+  ]
+}
