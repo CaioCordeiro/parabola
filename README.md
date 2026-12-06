@@ -109,6 +109,16 @@ versão anterior, configure uma chave Android persistente e os segredos do
 GitHub Actions antes de habilitar assinatura de release. Nunca versione uma
 chave privada ou senha no repositório.
 
+O APK não declara permissão de acesso à internet e desativa o backup Android
+dos dados locais do jogo. O app usa somente os arquivos empacotados para jogar.
+O build e a publicação do APK ainda usam a rede do GitHub Actions para baixar
+dependências e ferramentas; isso acontece durante a compilação, não dentro do
+app instalado. A versão web pode precisar da conexão com o mesmo site para
+carregar ou atualizar os arquivos do app; depois de carregada, não envia dados
+de jogo a serviços online. O service worker pode verificar atualizações no
+mesmo site; essa verificação só baixa arquivos do app e não transmite dados
+da partida.
+
 ## Contribuir
 
 Cada commit deve deixar o projeto instalável, testável e executável; não inclua

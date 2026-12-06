@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import capacitorConfig from '../../../capacitor.config';
 
 describe('Capacitor Android configuration', () => {
@@ -7,5 +9,15 @@ describe('Capacitor Android configuration', () => {
     expect(capacitorConfig.appName).toBe('ParabóLá');
     expect(capacitorConfig.webDir).toBe('dist');
     expect(capacitorConfig.server).toBeUndefined();
+  });
+
+  it('does not request internet access or back up local game data', () => {
+    const manifest = readFileSync(
+      resolve(process.cwd(), 'android/app/src/main/AndroidManifest.xml'),
+      'utf8',
+    );
+
+    expect(manifest).not.toMatch(/android\.permission\.INTERNET/);
+    expect(manifest).toMatch(/android:allowBackup="false"/);
   });
 });
