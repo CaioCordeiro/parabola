@@ -112,6 +112,28 @@ describe('RoundScreen', () => {
     expect(round?.currentCard?.id).not.toBe(initialCard?.id);
   });
 
+  it('loads the official YouTube player only after the user requests a sample', () => {
+    const store = activeRoundStore();
+    const round = store.getState().session?.getCurrentRound();
+    if (!round?.currentCard) throw new Error('Test round did not draw a card.');
+    round.currentCard.youtubeVideoId = 'dQw4w9WgXcQ';
+    render(<RoundScreen store={store} />);
+
+    expect(screen.queryByTitle(/youtube/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /carregar amostra do youtube/i }));
+
+    expect(screen.getByTitle(/youtube/i)).toHaveAttribute(
+      'src',
+      expect.stringMatching(/^https:\/\/www\.youtube\.com\/embed\/dQw4w9WgXcQ\?/),
+    );
+    expect(screen.getByRole('button', { name: /fechar player do youtube/i })).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: /fechar player do youtube/i }));
+    expect(screen.queryByTitle(/youtube/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /acertou/i }));
+    expect(screen.queryByTitle(/youtube/i)).not.toBeInTheDocument();
+  });
+
   it('updates the visible countdown as time passes', () => {
     vi.useFakeTimers();
     render(<RoundScreen store={activeRoundStore()} />);

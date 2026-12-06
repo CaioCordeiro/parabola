@@ -63,4 +63,12 @@ describe('LocalCatalogRepository', () => {
       ]),
     ).toThrow(/dificuldade inválida/i);
   });
+
+  it('rejects malformed YouTube video IDs in catalog cards', () => {
+    expect(() =>
+      new LocalCatalogRepository([
+        { ...pack, cards: [{ ...pack.cards[0], youtubeVideoId: 'not-a-video-id' }] },
+      ]),
+    ).toThrow(/identificador do youtube inválido/i);
+  });
 });

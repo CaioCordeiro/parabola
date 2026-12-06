@@ -18,6 +18,7 @@ export interface SongCard {
   title: string;
   composer: string;
   difficulty: Difficulty;
+  youtubeVideoId?: string;
 }
 
 export interface SongPack {

@@ -81,6 +81,40 @@
   text-transform: uppercase;
 }
 
+.round__youtube {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  width: min(100%, 30rem);
+  margin-top: 1.25rem;
+}
+
+.round__youtube iframe {
+  width: min(100%, 30rem);
+  height: 16.875rem;
+  min-height: 12.5rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #000;
+}
+
+.round__youtube button {
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid rgb(255 204 103 / 45%);
+  border-radius: 999px;
+  background: transparent;
+  color: #ffcc67;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+}
+
+.round__youtube button:focus-visible {
+  outline: 3px solid #f7f3e8;
+  outline-offset: 3px;
+}
+
 .round__actions {
   position: sticky;
   bottom: 1rem;

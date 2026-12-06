@@ -19,6 +19,7 @@ function formatTime(remainingMs: number): string {
 function RoundScreen({ onRoundEnded, store = gameStore }: RoundScreenProps) {
   const session = useStore(store, (state) => state.session);
   const [error, setError] = useState('');
+  const [previewCardId, setPreviewCardId] = useState<string | null>(null);
   const round = session?.getCurrentRound() ?? null;
   const isInRound = session?.status === 'IN_ROUND';
   const timerIsRunning = Boolean(isInRound && round?.timer.isRunning);
@@ -94,6 +95,34 @@ function RoundScreen({ onRoundEnded, store = gameStore }: RoundScreenProps) {
           <span>Compositor</span>
           {card.composer}
         </p>
+        {card.youtubeVideoId && (
+          <div className="round__youtube">
+            {previewCardId === card.id ? (
+              <>
+                <iframe
+                  allow="encrypted-media; picture-in-picture; web-share"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  src={`https://www.youtube.com/embed/${card.youtubeVideoId}?playsinline=1&origin=${encodeURIComponent(window.location.origin)}`}
+                  title={`Player do YouTube: ${card.title}`}
+                />
+                <button
+                  onClick={() => setPreviewCardId(null)}
+                  type="button"
+                >
+                  Fechar player do YouTube
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => setPreviewCardId(card.id)}
+                type="button"
+              >
+                Carregar amostra do YouTube
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
       <div className="round__actions">

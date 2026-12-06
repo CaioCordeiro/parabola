@@ -5,8 +5,9 @@ import type { GameStoreState } from '../../application/store/gameStore';
 import { GameConfig } from '../../domain/GameConfig';
 import { Player } from '../../domain/Player';
 import { Team } from '../../domain/Team';
-import type { Difficulty } from '../../domain/types';
+import type { Difficulty, SongCard, SongPack } from '../../domain/types';
 import { LocalCatalogRepository } from '../../infrastructure/catalog/LocalCatalogRepository';
+import { parseYouTubeVideoId } from '../../domain/youtube';
 import type { CatalogRepository } from '../../application/ports/CatalogRepository';
 import './LobbyScreen.css';
 
@@ -29,10 +30,16 @@ const defaultTeams: TeamDraft[] = [
   { id: 'team-two', name: 'Equipe 2', playerNames: ['Jogador 1'] },
 ];
 const teamColors = ['#e06436', '#397a64', '#dcac35', '#6176a8', '#b35482', '#538c9f'];
+const youtubePackId = 'youtube-party-pool';
 
 function parseDifficulty(value: string): Difficulty | 'ALL' {
   if (value === 'EASY' || value === 'MEDIUM' || value === 'HARD') return value;
   return 'ALL';
+}
+
+function parseSongDifficulty(value: string): Difficulty {
+  if (value === 'EASY' || value === 'HARD') return value;
+  return 'MEDIUM';
 }
 
 function LobbyScreen({
@@ -49,6 +56,12 @@ function LobbyScreen({
   const [targetScore, setTargetScore] = useState('20');
   const [maxSkipsPerRound, setMaxSkipsPerRound] = useState('3');
   const [difficulty, setDifficulty] = useState<Difficulty | 'ALL'>('ALL');
+  const [youtubeSongs, setYoutubeSongs] = useState<SongCard[]>([]);
+  const [youtubeTitle, setYoutubeTitle] = useState('');
+  const [youtubeComposer, setYoutubeComposer] = useState('');
+  const [youtubeUrl, setYoutubeUrl] = useState('');
+  const [youtubeDifficulty, setYoutubeDifficulty] = useState<Difficulty>('MEDIUM');
+  const [youtubeError, setYoutubeError] = useState('');
   const [catalogError, setCatalogError] = useState('');
   const [submitError, setSubmitError] = useState('');
   const [success, setSuccess] = useState('');
@@ -83,9 +96,20 @@ function LobbyScreen({
   };
   const validSkips =
     Number.isInteger(Number(maxSkipsPerRound)) && Number(maxSkipsPerRound) >= -1;
+  const youtubePack: SongPack | null = youtubeSongs.length
+    ? {
+        id: youtubePackId,
+        name: 'Pool da festa (YouTube)',
+        description: 'Músicas escolhidas pelo grupo; amostras pelo player oficial do YouTube.',
+        themeColor: '#e06436',
+        isCustom: true,
+        cards: youtubeSongs.map((card) => ({ ...card })),
+      }
+    : null;
+  const availablePacks = youtubePack ? [...packs, youtubePack] : packs;
   const canStart =
     !catalogError &&
-    packs.length > 0 &&
+    availablePacks.length > 0 &&
     selectedPackIds.length > 0 &&
     teams.length >= 2 &&
     teams.every(
@@ -109,7 +133,7 @@ function LobbyScreen({
     if (!canStart) return;
 
     try {
-      const selectedPacks = packs.filter((pack) => selectedPackIds.includes(pack.id));
+      const selectedPacks = availablePacks.filter((pack) => selectedPackIds.includes(pack.id));
       const config = new GameConfig({
         roundDurationSec: Number(roundDurationSec),
         targetScore: Number(targetScore),
@@ -142,6 +166,46 @@ function LobbyScreen({
     setSelectedPackIds((current) =>
       checked ? [...new Set([...current, packId])] : current.filter((id) => id !== packId),
     );
+  };
+
+  const addYoutubeSong = () => {
+    setYoutubeError('');
+    const videoId = parseYouTubeVideoId(youtubeUrl);
+    if (!youtubeTitle.trim() || !youtubeComposer.trim() || !videoId) {
+      setYoutubeError(
+        'Informe o título, o compositor e um link individual válido do YouTube (playlist não incluída).',
+      );
+      return;
+    }
+    if (youtubeSongs.some((song) => song.youtubeVideoId === videoId)) {
+      setYoutubeError('Essa música já está no pool.');
+      return;
+    }
+
+    setYoutubeSongs((current) => [
+      ...current,
+      {
+        id: `youtube-${videoId}`,
+        title: youtubeTitle.trim(),
+        composer: youtubeComposer.trim(),
+        difficulty: youtubeDifficulty,
+        youtubeVideoId: videoId,
+      },
+    ]);
+    setSelectedPackIds((current) =>
+      current.includes(youtubePackId) ? current : [...current, youtubePackId],
+    );
+    setYoutubeTitle('');
+    setYoutubeComposer('');
+    setYoutubeUrl('');
+  };
+
+  const removeYoutubeSong = (videoId: string) => {
+    const remaining = youtubeSongs.filter((song) => song.youtubeVideoId !== videoId);
+    setYoutubeSongs(remaining);
+    if (remaining.length === 0) {
+      setSelectedPackIds((selected) => selected.filter((id) => id !== youtubePackId));
+    }
   };
 
   return (
@@ -291,7 +355,7 @@ function LobbyScreen({
               </p>
             ) : (
               <div className="lobby__packs">
-                {packs.map((pack) => (
+                {availablePacks.map((pack) => (
                   <label className="lobby__pack" key={pack.id}>
                     <input
                       aria-label={pack.name}
@@ -313,6 +377,100 @@ function LobbyScreen({
                 ))}
               </div>
             )}
+            <section aria-labelledby="youtube-pool-heading" className="lobby__youtube">
+              <h3 id="youtube-pool-heading">Monte um pool com links do YouTube</h3>
+              <p>
+                Adicione links individuais e informe os dados da música. Playlists não são
+                importadas nesta versão. Nenhum player carrega até alguém pedir uma amostra;
+                ao carregar, o YouTube recebe uma conexão e pode tratar dados conforme suas
+                políticas. Não é necessário entrar em uma conta nem usar uma chave de API.
+              </p>
+              <p>
+                <a href="https://www.youtube.com/t/terms" rel="noopener noreferrer" target="_blank">
+                  Termos do YouTube
+                </a>
+                {' · '}
+                <a
+                  href="https://policies.google.com/privacy"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  Política de Privacidade do Google
+                </a>
+              </p>
+              <div className="lobby__youtube-form">
+                <label>
+                  <span>Título da música</span>
+                  <input
+                    aria-label="Título da música"
+                    onChange={(event) => setYoutubeTitle(event.target.value)}
+                    value={youtubeTitle}
+                  />
+                </label>
+                <label>
+                  <span>Compositor</span>
+                  <input
+                    aria-label="Compositor"
+                    onChange={(event) => setYoutubeComposer(event.target.value)}
+                    value={youtubeComposer}
+                  />
+                </label>
+                <label>
+                  <span>Link do YouTube</span>
+                  <input
+                    aria-label="Link do YouTube"
+                    inputMode="url"
+                    onChange={(event) => setYoutubeUrl(event.target.value)}
+                    placeholder="https://youtu.be/..."
+                    value={youtubeUrl}
+                  />
+                </label>
+                <label>
+                  <span>Dificuldade</span>
+                  <select
+                    aria-label="Dificuldade da música"
+                    onChange={(event) => setYoutubeDifficulty(parseSongDifficulty(event.target.value))}
+                    value={youtubeDifficulty}
+                  >
+                    <option value="EASY">Fácil</option>
+                    <option value="MEDIUM">Média</option>
+                    <option value="HARD">Difícil</option>
+                  </select>
+                </label>
+              </div>
+              {youtubeError && (
+                <p className="lobby__error" role="alert">
+                  {youtubeError}
+                </p>
+              )}
+              <button
+                className="lobby__text-button"
+                onClick={addYoutubeSong}
+                type="button"
+              >
+                Adicionar música ao pool
+              </button>
+              {youtubeSongs.length > 0 && (
+                <ul className="lobby__youtube-list">
+                  {youtubeSongs.map((song) => (
+                    <li key={song.id}>
+                      <span>
+                        <strong>{song.title}</strong>
+                        <small>{song.composer}</small>
+                      </span>
+                      <button
+                        aria-label={`Remover ${song.title} do pool`}
+                        className="lobby__remove-team"
+                        onClick={() => removeYoutubeSong(song.youtubeVideoId ?? '')}
+                        type="button"
+                      >
+                        Remover
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           </section>
 
           <section aria-labelledby="rules-heading" className="lobby__section">

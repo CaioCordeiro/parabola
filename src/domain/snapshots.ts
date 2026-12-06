@@ -5,6 +5,7 @@ import type { TeamSnapshot } from './Team';
 import type { SongDeckSnapshot } from './SongDeck';
 import type { TurnTimerSnapshot } from './TurnTimer';
 import type { GameMode, SessionStatus, SongCard } from './types';
+import { isYouTubeVideoId } from './youtube';
 
 export interface RoundSnapshot {
   roundNumber: number;
@@ -51,7 +52,8 @@ const isSongCard = (value: unknown): value is SongCard =>
   isString(value.id) &&
   isString(value.title) &&
   isString(value.composer) &&
-  isDifficulty(value.difficulty);
+  isDifficulty(value.difficulty) &&
+  (value.youtubeVideoId === undefined || isYouTubeVideoId(value.youtubeVideoId));
 const isPlayerSnapshot = (value: unknown): value is PlayerSnapshot =>
   isRecord(value) &&
   isString(value.id) &&

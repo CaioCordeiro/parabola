@@ -1,6 +1,7 @@
 import type { CatalogRepository } from '../../application/ports/CatalogRepository';
 import { bundledSongPacks } from '../../data/packs';
 import type { Difficulty, SongCard, SongPack } from '../../domain/types';
+import { isYouTubeVideoId } from '../../domain/youtube';
 
 const isDifficulty = (value: unknown): value is Difficulty =>
   value === 'EASY' || value === 'MEDIUM' || value === 'HARD';
@@ -26,11 +27,15 @@ function validateCard(value: unknown, packIndex: number, cardIndex: number): Son
   if (!isDifficulty(value.difficulty)) {
     throw new Error(`${location} inválida: dificuldade inválida.`);
   }
+  if (value.youtubeVideoId !== undefined && !isYouTubeVideoId(value.youtubeVideoId)) {
+    throw new Error(`${location} inválida: identificador do YouTube inválido.`);
+  }
   return {
     id: value.id,
     title: value.title,
     composer: value.composer,
     difficulty: value.difficulty,
+    ...(value.youtubeVideoId !== undefined ? { youtubeVideoId: value.youtubeVideoId } : {}),
   };
 }
 

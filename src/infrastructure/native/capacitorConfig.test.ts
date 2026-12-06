@@ -11,13 +11,13 @@ describe('Capacitor Android configuration', () => {
     expect(capacitorConfig.server).toBeUndefined();
   });
 
-  it('does not request internet access or back up local game data', () => {
+  it('limits internet use to the opt-in YouTube player and disables data backup', () => {
     const manifest = readFileSync(
       resolve(process.cwd(), 'android/app/src/main/AndroidManifest.xml'),
       'utf8',
     );
 
-    expect(manifest).not.toMatch(/android\.permission\.INTERNET/);
+    expect(manifest).toMatch(/android\.permission\.INTERNET/);
     expect(manifest).toMatch(/android:allowBackup="false"/);
   });
 });

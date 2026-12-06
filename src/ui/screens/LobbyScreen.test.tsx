@@ -69,4 +69,60 @@ describe('LobbyScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: /adicionar jogador à equipe 1/i }));
     expect(screen.getByRole('textbox', { name: /jogador 2 da equipe 1/i })).toBeVisible();
   });
+
+  it('adds a manually described YouTube video as a selectable song pool', async () => {
+    const store = createGameStore(new MemoryStorage());
+    render(<LobbyScreen store={store} />);
+    await screen.findByRole('heading', { name: /configurar partida/i });
+
+    expect(screen.getByRole('link', { name: /termos do youtube/i })).toHaveAttribute(
+      'href',
+      'https://www.youtube.com/t/terms',
+    );
+    expect(screen.getByRole('link', { name: /política de privacidade do google/i })).toHaveAttribute(
+      'href',
+      'https://policies.google.com/privacy',
+    );
+
+    fireEvent.change(screen.getByRole('textbox', { name: /título da música/i }), {
+      target: { value: 'Canção teste' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: /compositor/i }), {
+      target: { value: 'Compositor teste' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: /link do youtube/i }), {
+      target: { value: 'https://youtu.be/dQw4w9WgXcQ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /adicionar música ao pool/i }));
+
+    expect(await screen.findByText('Canção teste')).toBeVisible();
+    expect(screen.getByRole('checkbox', { name: /pool da festa \(youtube\)/i })).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: /iniciar partida/i }));
+
+    await waitFor(() => expect(store.getState().session?.status).toBe('READY'));
+    expect(store.getState().session?.config.selectedPackIds).toContain('youtube-party-pool');
+    expect(
+      store.getState().session?.deck.toSnapshot().drawPile.concat(
+        store.getState().session?.deck.toSnapshot().discardPile ?? [],
+      ).some((card) => card.youtubeVideoId === 'dQw4w9WgXcQ'),
+    ).toBe(true);
+  });
+
+  it('rejects non-YouTube links without adding a card to the pool', async () => {
+    render(<LobbyScreen store={createGameStore(new MemoryStorage())} />);
+    await screen.findByRole('heading', { name: /configurar partida/i });
+    fireEvent.change(screen.getByRole('textbox', { name: /título da música/i }), {
+      target: { value: 'Canção teste' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: /compositor/i }), {
+      target: { value: 'Compositor teste' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: /link do youtube/i }), {
+      target: { value: 'https://example.com/video' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /adicionar música ao pool/i }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/link individual válido do youtube/i);
+    expect(screen.queryByRole('checkbox', { name: /pool da festa \(youtube\)/i })).not.toBeInTheDocument();
+  });
 });

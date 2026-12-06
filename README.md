@@ -54,6 +54,26 @@ no resumo e nas estatísticas da partida.
 As cartas incluem metadados, sem letras ou gravações. Verifique os direitos de
 qualquer letra ou gravação antes de adicioná-la ao catálogo.
 
+## Pool opcional do YouTube
+
+No lobby, o grupo pode adicionar links de vídeos individuais e informar título,
+compositor e dificuldade para montar um pool personalizado da partida. Links de
+playlists ainda não são importados; para usar músicas de uma playlist, adicione
+os vídeos individualmente. O app guarda o ID do vídeo e os dados informados,
+mas não baixa nem copia áudio ou vídeo. Não é necessário entrar em uma conta ou
+configurar chave de API.
+
+A amostra só carrega quando alguém toca em **Carregar amostra do YouTube**; o
+player oficial do YouTube aparece com seus controles e exige conexão à internet.
+Ao carregá-lo, o dispositivo se conecta ao YouTube, que pode receber dados como
+IP e informações do player conforme suas políticas. O recurso é opcional; sem
+adicionar um pool do YouTube ou pedir uma amostra, as cartas locais funcionam
+offline. Veja os
+[Termos de Serviço das APIs do YouTube](https://developers.google.com/youtube/terms/api-services-terms-of-service)
+e as [políticas para desenvolvedores](https://developers.google.com/youtube/terms/developer-policies).
+Consulte também os [Termos do YouTube](https://www.youtube.com/t/terms) e a
+[Política de Privacidade do Google](https://policies.google.com/privacy).
+
 ## Verificações
 
 ```sh
@@ -109,15 +129,12 @@ versão anterior, configure uma chave Android persistente e os segredos do
 GitHub Actions antes de habilitar assinatura de release. Nunca versione uma
 chave privada ou senha no repositório.
 
-O APK não declara permissão de acesso à internet e desativa o backup Android
-dos dados locais do jogo. O app usa somente os arquivos empacotados para jogar.
-O build e a publicação do APK ainda usam a rede do GitHub Actions para baixar
-dependências e ferramentas; isso acontece durante a compilação, não dentro do
-app instalado. A versão web pode precisar da conexão com o mesmo site para
-carregar ou atualizar os arquivos do app; depois de carregada, não envia dados
-de jogo a serviços online. O service worker pode verificar atualizações no
-mesmo site; essa verificação só baixa arquivos do app e não transmite dados
-da partida.
+O APK permite acesso à internet para o player oficial do YouTube, mas desativa o
+backup Android dos dados locais do jogo. A partida e os pacotes internos
+continuam locais; nenhuma música ou ação do jogo é enviada a um backend do
+ParabóLá. O build e a publicação do APK também usam a rede do GitHub Actions
+para baixar dependências e ferramentas. A versão web pode verificar atualizações
+no mesmo site de hospedagem.
 
 ## Contribuir
 
