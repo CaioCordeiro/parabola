@@ -12,3 +12,7 @@ test-results/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+*.jks
+*.keystore
+android/local.properties

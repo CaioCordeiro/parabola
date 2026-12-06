@@ -6,6 +6,7 @@ Jogo festivo de adivinhação musical, pensado primeiro para jogar offline em um
 
 - Node.js 22 LTS
 - npm 10 ou mais recente
+- Para gerar APK localmente: JDK 17 e Android SDK (API 35 e Build Tools 35.0.0)
 
 Use a versão indicada em `.nvmrc`. Com `nvm`, instale e selecione-a com:
 
@@ -73,6 +74,40 @@ npx playwright install chromium
 O teste E2E gera o build de produção e inicia o preview automaticamente para
 validar também o service worker e o uso offline. Em ambientes Linux de CI,
 instale também as dependências do navegador com `npx playwright install --with-deps chromium`.
+
+## Gerar APK Android
+
+Instale JDK 17 e Android SDK Platform 35 / Build Tools 35.0.0. Configure
+`ANDROID_HOME` ou `ANDROID_SDK_ROOT` para o diretório do SDK e aceite as
+licenças com `sdkmanager --licenses`. Depois, gere o APK de depuração:
+
+```sh
+npm ci
+npm run android:apk
+```
+
+O arquivo instalável fica em
+`android/app/build/outputs/apk/debug/app-debug.apk`. Para abrir o projeto no
+Android Studio, execute `npm run android:sync` e abra a pasta `android/`.
+
+## Publicar APK no GitHub
+
+Cada tag `v*` executa os testes web e Android e cria um GitHub Release anexando
+o APK. Por exemplo:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+O APK publicado é assinado com a chave de depuração do runner e serve para
+testes e instalação manual (talvez seja necessário permitir instalações da
+fonte usada para baixar o arquivo). Como essa chave é temporária, APKs de
+execuções diferentes não podem atualizar uns aos outros: desinstale a versão
+anterior antes de instalar uma nova. Para releases com atualização sobre a
+versão anterior, configure uma chave Android persistente e os segredos do
+GitHub Actions antes de habilitar assinatura de release. Nunca versione uma
+chave privada ou senha no repositório.
 
 ## Contribuir
 

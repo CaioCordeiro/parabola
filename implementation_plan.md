@@ -135,8 +135,8 @@ Each item below is a separate increment. The app must pass the runnable checkpoi
 ### 3.1 Capacitor shell and platform builds
 
 - **TDD:** Keep domain and web tests unchanged; add adapter-selection tests and smoke checks for the native shell configuration.
-- **Implement:** Add Capacitor configuration and Android/iOS projects without changing the web app’s default run path.
-- **Verify:** Web build and dev server continue to work; native projects synchronize and produce test builds in the supported build environment.
+- **Implement:** Add Capacitor configuration and Android project without changing the web app’s default run path. Build debug APKs in CI for validation.
+- **Verify:** Web build and dev server continue to work; Android sync and debug builds pass in CI.
 
 ### 3.2 Native haptics and keep-awake
 
@@ -147,8 +147,8 @@ Each item below is a separate increment. The app must pass the runnable checkpoi
 ### 3.3 Native release preparation
 
 - **TDD:** Add configuration validation/smoke checks for app identifiers, required assets, and build flavors where supported.
-- **Implement:** Add icons, splash screen, and documented internal testing build steps.
-- **Verify:** Produce Android/iOS test builds in their respective environments; core web test/build gates remain green.
+- **Implement:** Add documented Android APK build steps and a tag-triggered GitHub Release that attaches the APK. Release APKs are debug-signed for initial testing; persistent signing is required for in-place upgrades.
+- **Verify:** A version tag runs web and Android checks and publishes an installable APK; core web test/build gates remain green.
 
 ## Phase 4 — Online multiplayer
 
