@@ -34,10 +34,13 @@ test('a valid lobby setup starts a ready game', async ({ page }) => {
   await expect(page.getByRole('timer')).toContainText(/\d{2}:\d{2}/);
   await expect(page.getByRole('button', { name: /acertou/i })).toBeVisible();
   await expect(page.getByRole('button', { name: /pular/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /não conheço/i })).toBeVisible();
   await page.getByRole('button', { name: /acertou/i }).click();
+  await page.getByRole('button', { name: /não conheço/i }).click();
   await page.clock.runFor(15_000);
   await expect(page.getByRole('heading', { name: /resumo da rodada/i })).toBeVisible();
   await expect(page.getByText('1 acerto')).toBeVisible();
+  await expect(page.getByText('1 não conhecida')).toBeVisible();
   await page.getByRole('button', { name: /confirmar pontos/i }).click();
   await expect(page.getByRole('heading', { name: /passe o celular para bia/i })).toBeVisible();
 

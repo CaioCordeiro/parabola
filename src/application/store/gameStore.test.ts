@@ -112,7 +112,7 @@ describe('game store', () => {
   it('restores a running session with its domain behavior and deck state', () => {
     const storage = new MemoryStorage();
     const store = setupStore(storage);
-    expect(JSON.parse(storage.getItem('parabola.game-session') ?? '{}').version).toBe(2);
+    expect(JSON.parse(storage.getItem('parabola.game-session') ?? '{}').version).toBe(3);
     store.getState().startNextRound();
     store.getState().tickTimer(4_000);
     store.getState().markGuessed();
@@ -153,6 +153,24 @@ describe('game store', () => {
 
     expect(store.getState().session).toBeNull();
     expect(storage.getItem('parabola.game-session')).toBeNull();
+  });
+
+  it('migrates version 2 saves without losing the active round', () => {
+    const storage = new MemoryStorage();
+    const store = setupStore(storage);
+    store.getState().startNextRound();
+    store.getState().markSkipped();
+    const savedSnapshot = JSON.parse(storage.getItem('parabola.game-session') ?? '{}');
+    storage.setItem(
+      'parabola.game-session',
+      JSON.stringify({ ...savedSnapshot, version: 2 }),
+    );
+
+    const restored = createGameStore(storage);
+
+    expect(restored.getState().session?.status).toBe('IN_ROUND');
+    expect(restored.getState().session?.getCurrentRound()?.skippedCards).toHaveLength(1);
+    expect(restored.getState().session?.toSnapshot().version).toBe(3);
   });
 
   it('surfaces storage failures without pretending a session was saved', () => {

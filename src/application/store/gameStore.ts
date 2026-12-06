@@ -3,7 +3,11 @@ import { GameSession } from '../../domain/GameSession';
 import { Team } from '../../domain/Team';
 import { GameConfig } from '../../domain/GameConfig';
 import type { GameMode, SongPack } from '../../domain/types';
-import { isGameSessionSnapshot, type GameSessionSnapshot } from '../../domain/snapshots';
+import {
+  isGameSessionSnapshot,
+  migrateGameSessionSnapshot,
+  type GameSessionSnapshot,
+} from '../../domain/snapshots';
 
 export const GAME_SESSION_STORAGE_KEY = 'parabola.game-session';
 
@@ -30,6 +34,7 @@ export interface GameStoreState {
   startNextRound(): void;
   markGuessed(): void;
   markSkipped(): void;
+  markUnknown(): void;
   tickTimer(deltaMs: number): boolean;
   endActiveRound(): void;
   toggleOutcome(cardId: string): void;
@@ -50,8 +55,11 @@ function readSession(storage: StoragePort): GameSession | null {
   if (serialized === null) return null;
 
   try {
-    const snapshot: unknown = JSON.parse(serialized);
-    if (!isGameSessionSnapshot(snapshot)) {
+    const storedSnapshot: unknown = JSON.parse(serialized);
+    const snapshot = isGameSessionSnapshot(storedSnapshot)
+      ? storedSnapshot
+      : migrateGameSessionSnapshot(storedSnapshot);
+    if (!snapshot) {
       throw new Error('O formato da partida salva é inválido.');
     }
     return GameSession.fromSnapshot(snapshot);
@@ -162,6 +170,16 @@ export function createGameStore(
           const round = session.getCurrentRound();
           if (!round) throw new Error('Não há rodada ativa para pular uma carta.');
           round.markSkipped(session.deck);
+        });
+      },
+      markUnknown() {
+        updateSession((session) => {
+          if (session.status !== 'IN_ROUND') {
+            throw new Error('Não há rodada ativa para marcar uma música como desconhecida.');
+          }
+          const round = session.getCurrentRound();
+          if (!round) throw new Error('Não há rodada ativa para marcar uma música como desconhecida.');
+          round.markUnknown(session.deck);
         });
       },
       tickTimer(deltaMs) {

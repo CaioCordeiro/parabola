@@ -43,6 +43,26 @@ describe('Round', () => {
     expect(() => round.markSkipped(songDeck)).toThrow(/limite de pulos/i);
   });
 
+  it('records an unknown song separately while counting it toward the skip limit', () => {
+    const round = new Round({
+      roundNumber: 1,
+      activeTeamId: 'team',
+      hummerId: 'player',
+      durationSec: 60,
+      maxSkips: 1,
+    });
+    const songDeck = deck();
+    round.drawNextCard(songDeck);
+    const unknown = round.currentCard!;
+
+    round.markUnknown(songDeck);
+
+    expect(round.unknownCards).toEqual([unknown]);
+    expect(round.skippedCards).toHaveLength(0);
+    expect(round.canSkip()).toBe(false);
+    expect(() => round.markSkipped(songDeck)).toThrow(/limite de pulos/i);
+  });
+
   it('allows unlimited skips and corrects outcomes in the summary', () => {
     const round = new Round({
       roundNumber: 1,
@@ -79,5 +99,6 @@ describe('Round', () => {
 
     expect(() => round.markGuessed(deck())).toThrow(/nenhuma carta ativa/i);
     expect(() => round.markSkipped(deck())).toThrow(/nenhuma carta ativa/i);
+    expect(() => round.markUnknown(deck())).toThrow(/nenhuma carta ativa/i);
   });
 });

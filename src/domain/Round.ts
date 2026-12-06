@@ -5,7 +5,7 @@ import type { SongCard } from './types';
 
 export type RoundActionRecord = {
   card: SongCard;
-  outcome: 'GUESSED' | 'SKIPPED';
+  outcome: 'GUESSED' | 'SKIPPED' | 'UNKNOWN';
 };
 
 export class Round {
@@ -45,8 +45,12 @@ export class Round {
     return this.history.filter((item) => item.outcome === 'SKIPPED').map((item) => item.card);
   }
 
+  get unknownCards(): SongCard[] {
+    return this.history.filter((item) => item.outcome === 'UNKNOWN').map((item) => item.card);
+  }
+
   canSkip(): boolean {
-    return this.maxSkips < 0 || this.skippedCards.length < this.maxSkips;
+    return this.maxSkips < 0 || this.skippedCards.length + this.unknownCards.length < this.maxSkips;
   }
 
   drawNextCard(deck: SongDeck): SongCard {
@@ -64,6 +68,13 @@ export class Round {
     if (!this.currentCard) throw new Error('Nenhuma carta ativa na rodada.');
     if (!this.canSkip()) throw new Error('Limite de pulos atingido nesta rodada.');
     this.history.push({ card: this.currentCard, outcome: 'SKIPPED' });
+    return this.drawNextCard(deck);
+  }
+
+  markUnknown(deck: SongDeck): SongCard {
+    if (!this.currentCard) throw new Error('Nenhuma carta ativa na rodada.');
+    if (!this.canSkip()) throw new Error('Limite de pulos atingido nesta rodada.');
+    this.history.push({ card: this.currentCard, outcome: 'UNKNOWN' });
     return this.drawNextCard(deck);
   }
 

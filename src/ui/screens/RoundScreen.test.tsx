@@ -100,6 +100,18 @@ describe('RoundScreen', () => {
     expect(screen.getByRole('button', { name: /acertou/i })).toBeEnabled();
   });
 
+  it('records an unknown song and draws the next one', () => {
+    const store = activeRoundStore();
+    const initialCard = store.getState().session?.getCurrentRound()?.currentCard;
+    render(<RoundScreen store={store} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /não conheço/i }));
+
+    const round = store.getState().session?.getCurrentRound();
+    expect(round?.history[0]).toMatchObject({ card: initialCard, outcome: 'UNKNOWN' });
+    expect(round?.currentCard?.id).not.toBe(initialCard?.id);
+  });
+
   it('updates the visible countdown as time passes', () => {
     vi.useFakeTimers();
     render(<RoundScreen store={activeRoundStore()} />);

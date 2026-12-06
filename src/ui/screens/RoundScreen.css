@@ -111,6 +111,12 @@
   color: #102a2a;
 }
 
+.round__unknown {
+  grid-column: 1 / -1;
+  background: #c8d5ca;
+  color: #102a2a;
+}
+
 .round__actions button:disabled {
   background: #526461;
   color: #bdc9c4;

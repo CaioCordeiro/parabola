@@ -39,7 +39,7 @@ const pack: SongPack = {
   ),
 };
 
-const finishedStore = (tie = false) => {
+const finishedStore = (tie = false, markUnknown = false) => {
   const store = createGameStore(new MemoryStorage());
   store.getState().createSession({
     id: 'finished-session',
@@ -65,6 +65,7 @@ const finishedStore = (tie = false) => {
   );
   store.getState().startNextRound();
   store.getState().markGuessed();
+  if (markUnknown) store.getState().markUnknown();
   store.getState().endActiveRound();
   store.getState().commitRoundAndAdvance();
   store.getState().startNextRound();
@@ -85,8 +86,8 @@ describe('FinalPodium', () => {
     expect(within(standings).getAllByRole('listitem')[0]).toHaveTextContent(
       /1º.*caranguejos.*1 ponto/i,
     );
-    expect(screen.getByText('1 acerto · 0 puladas')).toBeVisible();
-    expect(screen.getByText('0 acertos · 0 puladas')).toBeVisible();
+    expect(screen.getByText('1 acerto · 0 puladas · 0 não conhecidas')).toBeVisible();
+    expect(screen.getByText('0 acertos · 0 puladas · 0 não conhecidas')).toBeVisible();
   });
 
   it('announces a tie and assigns the same place to tied teams', () => {
@@ -95,6 +96,12 @@ describe('FinalPodium', () => {
     expect(screen.getByText(/empate entre caranguejos e siri/i)).toBeVisible();
     const standings = screen.getByRole('list', { name: /classificação final/i });
     expect(within(standings).getAllByLabelText('1º lugar')).toHaveLength(2);
+  });
+
+  it('includes unknown songs in the team statistics', () => {
+    render(<FinalPodium store={finishedStore(false, true)} />);
+
+    expect(screen.getByText('1 acerto · 0 puladas · 1 não conhecida')).toBeVisible();
   });
 
   it('clears the completed session before starting a new game', () => {

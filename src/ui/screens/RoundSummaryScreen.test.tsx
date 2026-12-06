@@ -60,22 +60,28 @@ const summaryStore = () => {
   store.getState().startNextRound();
   store.getState().markGuessed();
   store.getState().markSkipped();
+  store.getState().markUnknown();
   store.getState().endActiveRound();
   return store;
 };
 
 describe('RoundSummaryScreen', () => {
-  it('lists guessed and skipped cards and recalculates points when outcomes are corrected', () => {
+  it('lists guessed, skipped, and unknown cards and recalculates points when corrected', () => {
     const store = summaryStore();
     render(<RoundSummaryScreen store={store} />);
 
     expect(screen.getByRole('heading', { name: /resumo da rodada/i })).toBeVisible();
     expect(screen.getByText('1 acerto')).toBeVisible();
     expect(screen.getByText('1 pulada')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: /marcar como acerto/i }));
+    expect(screen.getByText('1 não conhecida')).toBeVisible();
+    const unknownTitle = store.getState().session?.getCurrentRound()?.unknownCards[0].title;
+    fireEvent.click(
+      screen.getByRole('button', { name: `Marcar como acerto: ${unknownTitle}` }),
+    );
 
     expect(screen.getByText('2 acertos')).toBeVisible();
-    expect(screen.getByText('0 puladas')).toBeVisible();
+    expect(screen.getByText('1 pulada')).toBeVisible();
+    expect(screen.getByText('0 não conhecidas')).toBeVisible();
     expect(store.getState().session?.getCurrentRound()?.calculateRoundPoints()).toBe(2);
   });
 

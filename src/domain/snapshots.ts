@@ -17,7 +17,7 @@ export interface RoundSnapshot {
 }
 
 export interface GameSessionSnapshot {
-  version: 2;
+  version: 3;
   id: string;
   roomCode: string;
   mode: GameMode;
@@ -87,7 +87,9 @@ const isDeckSnapshot = (value: unknown): value is SongDeckSnapshot =>
 const isRoundAction = (value: unknown): value is RoundActionRecord =>
   isRecord(value) &&
   isSongCard(value.card) &&
-  (value.outcome === 'GUESSED' || value.outcome === 'SKIPPED');
+  (value.outcome === 'GUESSED' ||
+    value.outcome === 'SKIPPED' ||
+    value.outcome === 'UNKNOWN');
 const isRoundSnapshot = (value: unknown): value is RoundSnapshot =>
   isRecord(value) &&
   isInteger(value.roundNumber) &&
@@ -115,7 +117,7 @@ const isConfigProps = (value: unknown): value is GameConfigProps =>
 export function isGameSessionSnapshot(value: unknown): value is GameSessionSnapshot {
   if (
     !isRecord(value) ||
-    value.version !== 2 ||
+    value.version !== 3 ||
     !isString(value.id) ||
     !isString(value.roomCode) ||
     !isGameMode(value.mode) ||
@@ -134,4 +136,22 @@ export function isGameSessionSnapshot(value: unknown): value is GameSessionSnaps
   return value.teams.length === 0
     ? value.currentTeamIndex === 0
     : value.currentTeamIndex < value.teams.length;
+}
+
+export function migrateGameSessionSnapshot(value: unknown): GameSessionSnapshot | null {
+  if (!isRecord(value) || value.version !== 2 || !Array.isArray(value.rounds)) return null;
+  const hasLegacyHistory = value.rounds.every(
+    (round) =>
+      isRecord(round) &&
+      Array.isArray(round.history) &&
+      round.history.every(
+        (action) =>
+          isRecord(action) &&
+          (action.outcome === 'GUESSED' || action.outcome === 'SKIPPED'),
+      ),
+  );
+  if (!hasLegacyHistory) return null;
+
+  const migrated = { ...value, version: 3 };
+  return isGameSessionSnapshot(migrated) ? migrated : null;
 }

@@ -65,10 +65,11 @@ function RoundSummaryScreen({
 
   const guessedCards = round.guessedCards;
   const skippedCards = round.skippedCards;
+  const unknownCards = round.unknownCards;
   const points = round.calculateRoundPoints();
   const renderCards = (
     cards: RoundActionRecord[],
-    outcome: 'GUESSED' | 'SKIPPED',
+    outcome: RoundActionRecord['outcome'],
   ) => (
     <ul className="summary__cards">
       {cards.map(({ card }) => (
@@ -124,6 +125,18 @@ function RoundSummaryScreen({
           renderCards(skippedCards.map((card) => ({ card, outcome: 'SKIPPED' })), 'SKIPPED')
         ) : (
           <p className="summary__empty">Nenhuma música pulada.</p>
+        )}
+      </section>
+
+      <section aria-labelledby="unknown-heading" className="summary__section">
+        <div className="summary__section-heading">
+          <h2 id="unknown-heading">Não conhecidas</h2>
+          <span>{countLabel(unknownCards.length, 'não conhecida', 'não conhecidas')}</span>
+        </div>
+        {unknownCards.length > 0 ? (
+          renderCards(unknownCards.map((card) => ({ card, outcome: 'UNKNOWN' })), 'UNKNOWN')
+        ) : (
+          <p className="summary__empty">Nenhuma música marcada como desconhecida.</p>
         )}
       </section>
 

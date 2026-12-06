@@ -41,11 +41,12 @@ function RoundScreen({ onRoundEnded, store = gameStore }: RoundScreenProps) {
     return () => window.clearInterval(intervalId);
   }, [isInRound, onRoundEnded, store, timerIsRunning]);
 
-  const handleAction = (action: 'guess' | 'skip') => {
+  const handleAction = (action: 'guess' | 'skip' | 'unknown') => {
     setError('');
     try {
       if (action === 'guess') store.getState().markGuessed();
-      else store.getState().markSkipped();
+      else if (action === 'skip') store.getState().markSkipped();
+      else store.getState().markUnknown();
     } catch (actionError) {
       setError(
         actionError instanceof Error ? actionError.message : 'Não foi possível registrar a ação.',
@@ -69,7 +70,7 @@ function RoundScreen({ onRoundEnded, store = gameStore }: RoundScreenProps) {
   const secondsRemaining = Math.ceil(round.timer.remainingMs / 1000);
   const skipsRemaining = round.maxSkips < 0
     ? 'Ilimitados'
-    : `${Math.max(0, round.maxSkips - round.skippedCards.length)} restantes`;
+    : `${Math.max(0, round.maxSkips - round.skippedCards.length - round.unknownCards.length)} restantes`;
 
   return (
     <main className="round">
@@ -110,6 +111,14 @@ function RoundScreen({ onRoundEnded, store = gameStore }: RoundScreenProps) {
           type="button"
         >
           Pular · {skipsRemaining}
+        </button>
+        <button
+          className="round__unknown"
+          disabled={!round.canSkip()}
+          onClick={() => handleAction('unknown')}
+          type="button"
+        >
+          Não conheço
         </button>
       </div>
       {error && (

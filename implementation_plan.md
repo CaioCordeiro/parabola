@@ -80,7 +80,7 @@ Each item below is a separate increment. The app must pass the runnable checkpoi
 
 ### 1.6 Round screen and actions
 
-- **TDD:** Test visible current-card details, guessed/skip actions, skip-limit behavior, timer display and expiry, undo (if supported by the chosen action model), and prevention of actions after the round ends.
+- **TDD:** Test visible current-card details, guessed/skip/unknown-song actions, skip-limit behavior, timer display and expiry, undo (if supported by the chosen action model), and prevention of actions after the round ends.
 - **Implement:** Build the mobile-first Round screen with large accessible action buttons. Drive the display from domain/store state rather than duplicating game rules in components.
 - **Verify:** A round can be played to timeout and the app remains responsive at mobile viewport sizes.
 

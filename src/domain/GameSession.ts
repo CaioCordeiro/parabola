@@ -135,7 +135,7 @@ export class GameSession {
 
   toSnapshot(): GameSessionSnapshot {
     return {
-      version: 2,
+      version: 3,
       id: this.id,
       roomCode: this.roomCode,
       mode: this.mode,

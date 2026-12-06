@@ -46,6 +46,9 @@ Os pacotes são incluídos no app para uso offline: **Manguebeat & Recife** e
 cantarolador vê apenas o título da música e o compositor. O app não toca música
 nem efeitos sonoros e não inicia buscas; jogadores podem pesquisar por conta
 própria, se quiserem.
+Durante a rodada, **Pular** registra uma música pulada e **Não conheço** registra
+uma música desconhecida; ambas usam o limite de pulos e aparecem separadamente
+no resumo e nas estatísticas da partida.
 
 As cartas incluem metadados, sem letras ou gravações. Verifique os direitos de
 qualquer letra ou gravação antes de adicioná-la ao catálogo.

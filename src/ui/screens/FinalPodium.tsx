@@ -78,6 +78,10 @@ function FinalPodium({ onNewGame, store = gameStore }: FinalPodiumProps) {
               (total, round) => total + round.skippedCards.length,
               0,
             );
+            const unknown = teamRounds.reduce(
+              (total, round) => total + round.unknownCards.length,
+              0,
+            );
             return (
               <li className="podium__team" key={team.id}>
                 <span aria-label={`${place}º lugar`} className="podium__place">
@@ -88,7 +92,8 @@ function FinalPodium({ onNewGame, store = gameStore }: FinalPodiumProps) {
                   <span>{teamRounds.length} rodadas</span>
                   <span>
                     {countLabel(guessed, 'acerto', 'acertos')} ·{' '}
-                    {countLabel(skipped, 'pulada', 'puladas')}
+                    {countLabel(skipped, 'pulada', 'puladas')} ·{' '}
+                    {countLabel(unknown, 'não conhecida', 'não conhecidas')}
                   </span>
                 </div>
                 <span className="podium__score">
