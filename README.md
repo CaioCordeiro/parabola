@@ -47,9 +47,13 @@ Os pacotes são incluídos no app para uso offline: **Manguebeat & Recife** e
 cantarolador vê apenas o título da música e o compositor. O app não toca música
 nem efeitos sonoros e não inicia buscas; jogadores podem pesquisar por conta
 própria, se quiserem.
-Durante a rodada, **Pular** registra uma música pulada e **Não conheço** registra
-uma música desconhecida; ambas usam o limite de pulos e aparecem separadamente
-no resumo e nas estatísticas da partida.
+Durante a rodada, **Pular** vale +0,5 ponto e usa o limite de pulos (4 por padrão);
+**Não conheço** vale 0 e não tem limite. As duas opções aparecem separadamente no
+resumo e nas estatísticas. A partida pode ser encerrada a qualquer momento; se
+houver uma rodada em andamento ou aguardando confirmação, seus pontos são
+contabilizados antes de mostrar a classificação final.
+O estado da partida é salvo localmente; ao recarregar a página, o app reabre a
+tela correspondente ao estado salvo para continuar o jogo.
 
 As cartas incluem metadados, sem letras ou gravações. Verifique os direitos de
 qualquer letra ou gravação antes de adicioná-la ao catálogo.
@@ -57,18 +61,35 @@ qualquer letra ou gravação antes de adicioná-la ao catálogo.
 ## Pool opcional do YouTube
 
 No lobby, o grupo pode adicionar links de vídeos individuais e informar título,
-compositor e dificuldade para montar um pool personalizado da partida. Links de
-playlists ainda não são importados; para usar músicas de uma playlist, adicione
-os vídeos individualmente. O app guarda o ID do vídeo e os dados informados,
-mas não baixa nem copia áudio ou vídeo. Não é necessário entrar em uma conta ou
-configurar chave de API.
+compositor, dificuldade e o início do trecho em segundos para montar um pool
+personalizado da partida. Todas as amostras têm duração fixa de
+5 segundos; o fim é calculado automaticamente a partir do início. Marque
+**Samples do YouTube** na criação da partida para carregar automaticamente o
+player oficial antes de cada música com vídeo vinculado. O título e compositor
+continuam visíveis. Links de
+playlists ainda não são importados; para usar músicas de uma playlist, adicione os vídeos
+individualmente. O app guarda o ID do vídeo e os dados informados, mas não baixa
+nem copia áudio ou vídeo. Não é necessário entrar em uma conta ou configurar
+chave de API.
 
-A amostra só carrega quando alguém toca em **Carregar amostra do YouTube**; o
-player oficial do YouTube aparece com seus controles e exige conexão à internet.
-Ao carregá-lo, o dispositivo se conecta ao YouTube, que pode receber dados como
-IP e informações do player conforme suas políticas. O recurso é opcional; sem
-adicionar um pool do YouTube ou pedir uma amostra, as cartas locais funcionam
-offline. Veja os
+Os dois pacotes predefinidos incluem links de vídeos do YouTube para cada música.
+Para ver o player durante a partida, marque **Samples do YouTube** no lobby. Também
+é possível criar um pool próprio com links individuais; se uma música não tiver
+link, a rodada informa isso em vez de mostrar um player vazio. As gravações são
+mantidas no YouTube e dependem da disponibilidade e das configurações de cada vídeo.
+Partidas salvas são atualizadas ao abrir para usar os metadados e links atuais dos
+pacotes predefinidos, preservando o progresso.
+
+Use **Salvar pacote reutilizável** para manter um pool com nome no armazenamento
+local do dispositivo. O pacote e os tempos dos samples ficam disponíveis em
+partidas futuras nesse mesmo dispositivo; não são sincronizados nem enviados a
+um servidor.
+
+O player aparece com seus controles e exige conexão à internet quando a opção
+está marcada e a música tem um vídeo vinculado. Ao carregá-lo, o dispositivo se
+conecta ao YouTube, que pode receber dados como IP e informações do player
+conforme suas políticas. O recurso é opcional; com a opção desmarcada, nenhuma
+amostra é carregada e as cartas locais funcionam offline. Veja os
 [Termos de Serviço das APIs do YouTube](https://developers.google.com/youtube/terms/api-services-terms-of-service)
 e as [políticas para desenvolvedores](https://developers.google.com/youtube/terms/developer-policies).
 Consulte também os [Termos do YouTube](https://www.youtube.com/t/terms) e a
