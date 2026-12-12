@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
-def androidVersionName = System.getenv('GITHUB_REF_NAME')?.replaceFirst(/^v/, '') ?: '0.1.0'
-def androidVersionCode = System.getenv('GITHUB_RUN_NUMBER')?.toInteger() ?: 1
+def androidVersionName = System.getenv('GITHUB_REF_NAME')?.replaceFirst(/^v/, '') ?: '0.2.0'
+def androidVersionCode = System.getenv('GITHUB_RUN_NUMBER')?.toInteger() ?: 2
 
 android {
     namespace "com.parabola.game"

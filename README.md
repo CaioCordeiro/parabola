@@ -137,8 +137,8 @@ Cada tag `v*` executa os testes web e Android e cria um GitHub Release anexando
 o APK. Por exemplo:
 
 ```sh
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 O APK publicado é assinado com a chave de depuração do runner e serve para
