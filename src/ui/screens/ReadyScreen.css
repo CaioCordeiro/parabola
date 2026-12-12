@@ -102,6 +102,26 @@
   outline-offset: 4px;
 }
 
+.ready__end-game {
+  display: block;
+  min-height: 2.75rem;
+  margin: 0.75rem auto 0;
+  padding: 0.6rem 1rem;
+  border: 1px solid rgb(247 243 232 / 35%);
+  border-radius: 999px;
+  background: transparent;
+  color: #c8d5ca;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.ready__end-game:focus-visible {
+  outline: 3px solid #f7f3e8;
+  outline-offset: 4px;
+}
+
 .ready__error {
   margin: 1rem 0;
   color: #ffc0aa;

@@ -1,39 +1,80 @@
 import { useState } from 'react';
+import type { StoreApi } from 'zustand';
+import type { GameStoreState } from './application/store/gameStore';
+import { gameStore } from './application/store/useGameStore';
+import type { SessionStatus } from './domain/types';
 import LobbyScreen from './ui/screens/LobbyScreen';
 import ReadyScreen from './ui/screens/ReadyScreen';
 import RoundScreen from './ui/screens/RoundScreen';
 import RoundSummaryScreen from './ui/screens/RoundSummaryScreen';
 import FinalPodium from './ui/screens/FinalPodium';
 
-function App() {
-  const [screen, setScreen] = useState<
-    'home' | 'lobby' | 'ready' | 'round' | 'summary' | 'finished'
-  >('home');
+type Screen = 'home' | 'lobby' | 'ready' | 'round' | 'summary' | 'finished';
+
+function screenForSession(status: SessionStatus | undefined): Screen {
+  switch (status) {
+    case 'LOBBY':
+      return 'lobby';
+    case 'READY':
+      return 'ready';
+    case 'IN_ROUND':
+      return 'round';
+    case 'ROUND_SUMMARY':
+      return 'summary';
+    case 'FINISHED':
+      return 'finished';
+    default:
+      return 'home';
+  }
+}
+
+interface AppProps {
+  store?: StoreApi<GameStoreState>;
+}
+
+function App({ store = gameStore }: AppProps) {
+  const [screen, setScreen] = useState<Screen>(() =>
+    screenForSession(store.getState().session?.status),
+  );
 
   if (screen === 'lobby') {
     return (
       <LobbyScreen
         onBack={() => setScreen('home')}
         onReady={() => setScreen('ready')}
+        store={store}
       />
     );
   }
   if (screen === 'ready') {
-    return <ReadyScreen onRoundStarted={() => setScreen('round')} />;
+    return (
+      <ReadyScreen
+        onGameEnded={() => setScreen('finished')}
+        onRoundStarted={() => setScreen('round')}
+        store={store}
+      />
+    );
   }
   if (screen === 'round') {
-    return <RoundScreen onRoundEnded={() => setScreen('summary')} />;
+    return (
+      <RoundScreen
+        onGameEnded={() => setScreen('finished')}
+        onRoundEnded={() => setScreen('summary')}
+        store={store}
+      />
+    );
   }
   if (screen === 'summary') {
     return (
       <RoundSummaryScreen
         onContinue={() => setScreen('ready')}
         onFinished={() => setScreen('finished')}
+        store={store}
       />
     );
   }
   if (screen === 'finished') {
-    return <FinalPodium onNewGame={() => setScreen('lobby')} />;
+    return <FinalPodium onNewGame={() => setScreen('lobby')} store={store} />;
   }
 
   return (

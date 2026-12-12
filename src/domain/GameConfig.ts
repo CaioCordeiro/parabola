@@ -6,6 +6,7 @@ export interface GameConfigProps {
   maxSkipsPerRound: number;
   selectedPackIds: string[];
   difficulty: Difficulty | 'ALL';
+  youtubeSamplesEnabled?: boolean;
 }
 
 export class GameConfig {
@@ -14,13 +15,15 @@ export class GameConfig {
   readonly maxSkipsPerRound: number;
   readonly selectedPackIds: string[];
   readonly difficulty: Difficulty | 'ALL';
+  readonly youtubeSamplesEnabled: boolean;
 
   constructor(props: Partial<GameConfigProps> = {}) {
     this.roundDurationSec = props.roundDurationSec ?? 60;
     this.targetScore = props.targetScore ?? 20;
-    this.maxSkipsPerRound = props.maxSkipsPerRound ?? 3;
+    this.maxSkipsPerRound = props.maxSkipsPerRound ?? 4;
     this.selectedPackIds = [...(props.selectedPackIds ?? [])];
     this.difficulty = props.difficulty ?? 'ALL';
+    this.youtubeSamplesEnabled = props.youtubeSamplesEnabled ?? false;
   }
 
   validate(): void {

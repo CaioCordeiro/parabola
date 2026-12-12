@@ -3,7 +3,7 @@ import { GameConfig } from './GameConfig';
 import { GameSession } from './GameSession';
 import { isGameSessionSnapshot } from './snapshots';
 
-function snapshotWithCard(videoId?: unknown) {
+function snapshotWithCard(videoId?: unknown, startSeconds?: unknown) {
   const session = new GameSession({
     id: 'session',
     roomCode: '',
@@ -18,6 +18,7 @@ function snapshotWithCard(videoId?: unknown) {
     difficulty: 'MEDIUM',
   };
   if (videoId !== undefined) card.youtubeVideoId = videoId;
+  if (startSeconds !== undefined) card.youtubeStartSeconds = startSeconds;
 
   return {
     ...snapshot,
@@ -33,5 +34,23 @@ describe('isGameSessionSnapshot', () => {
 
   it('rejects malformed YouTube IDs in persisted cards', () => {
     expect(isGameSessionSnapshot(snapshotWithCard('invalid'))).toBe(false);
+  });
+
+  it('rejects invalid YouTube start times in persisted cards', () => {
+    expect(isGameSessionSnapshot(snapshotWithCard('dQw4w9WgXcQ', -1))).toBe(false);
+    expect(isGameSessionSnapshot(snapshotWithCard(undefined, 10))).toBe(false);
+  });
+
+  it('keeps old saves valid when the optional YouTube sample setting is absent', () => {
+    const snapshot = new GameSession({
+      id: 'legacy',
+      roomCode: '',
+      mode: 'PASS_AND_PLAY',
+    }).toSnapshot();
+    const { youtubeSamplesEnabled: _legacySetting, ...legacyConfig } = snapshot.config;
+    const legacySnapshot = { ...snapshot, config: legacyConfig };
+
+    expect(isGameSessionSnapshot(legacySnapshot)).toBe(true);
+    expect(GameSession.fromSnapshot(legacySnapshot).config.youtubeSamplesEnabled).toBe(false);
   });
 });

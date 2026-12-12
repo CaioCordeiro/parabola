@@ -102,6 +102,20 @@ export class GameSession {
     this.status = 'ROUND_SUMMARY';
   }
 
+  finishGame(): void {
+    if (this.status === 'LOBBY' || this.status === 'FINISHED') {
+      throw new Error('A partida não pode ser encerrada neste estado.');
+    }
+
+    if (this.status === 'IN_ROUND' || this.status === 'ROUND_SUMMARY') {
+      const round = this.getCurrentRound();
+      if (!round) throw new Error('Não há rodada para finalizar.');
+      round.timer.pause();
+      this.commitCurrentRoundScore(round);
+    }
+    this.status = 'FINISHED';
+  }
+
   commitRoundAndAdvance(): void {
     if (this.status !== 'ROUND_SUMMARY') {
       throw new Error('A rodada só pode ser confirmada após o resumo da rodada.');
@@ -111,8 +125,7 @@ export class GameSession {
     const team = this.teams.find((candidate) => candidate.id === round.activeTeamId);
     if (!team) throw new Error('A equipe da rodada não existe mais.');
 
-    team.addPoints(round.calculateRoundPoints());
-    team.advanceHummer();
+    this.commitCurrentRoundScore(round);
 
     const nextTeamIndex = (this.currentTeamIndex + 1) % this.teams.length;
     const completedFullCycle = nextTeamIndex === 0;
@@ -133,6 +146,13 @@ export class GameSession {
     return [...this.teams].sort((a, b) => b.score - a.score);
   }
 
+  private commitCurrentRoundScore(round: Round): void {
+    const team = this.teams.find((candidate) => candidate.id === round.activeTeamId);
+    if (!team) throw new Error('A equipe da rodada não existe mais.');
+    team.addPoints(round.calculateRoundPoints());
+    team.advanceHummer();
+  }
+
   toSnapshot(): GameSessionSnapshot {
     return {
       version: 3,
@@ -146,6 +166,7 @@ export class GameSession {
         maxSkipsPerRound: this.config.maxSkipsPerRound,
         selectedPackIds: [...this.config.selectedPackIds],
         difficulty: this.config.difficulty,
+        youtubeSamplesEnabled: this.config.youtubeSamplesEnabled,
       },
       teams: this.teams.map((team) => team.toSnapshot()),
       deck: this.deck.toSnapshot(),

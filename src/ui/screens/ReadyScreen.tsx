@@ -6,10 +6,11 @@ import './ReadyScreen.css';
 
 interface ReadyScreenProps {
   onRoundStarted?: () => void;
+  onGameEnded?: () => void;
   store?: StoreApi<GameStoreState>;
 }
 
-function ReadyScreen({ onRoundStarted, store = gameStore }: ReadyScreenProps) {
+function ReadyScreen({ onRoundStarted, onGameEnded, store = gameStore }: ReadyScreenProps) {
   const session = useStore(store, (state) => state.session);
   const [error, setError] = useState('');
   const activeTeam = session?.status === 'READY' ? session.getActiveTeam() : null;
@@ -28,6 +29,18 @@ function ReadyScreen({ onRoundStarted, store = gameStore }: ReadyScreenProps) {
         startError instanceof Error
           ? startError.message
           : 'Não foi possível iniciar a rodada.',
+      );
+    }
+  };
+
+  const handleEndGame = () => {
+    setError('');
+    try {
+      store.getState().finishGame();
+      onGameEnded?.();
+    } catch (endError) {
+      setError(
+        endError instanceof Error ? endError.message : 'Não foi possível encerrar a partida.',
       );
     }
   };
@@ -74,6 +87,9 @@ function ReadyScreen({ onRoundStarted, store = gameStore }: ReadyScreenProps) {
         )}
         <button className="ready__start" onClick={handleStart} type="button">
           Começar rodada
+        </button>
+        <button className="ready__end-game" onClick={handleEndGame} type="button">
+          Encerrar partida
         </button>
       </div>
     </main>

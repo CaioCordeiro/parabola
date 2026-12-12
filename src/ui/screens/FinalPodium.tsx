@@ -97,7 +97,7 @@ function FinalPodium({ onNewGame, store = gameStore }: FinalPodiumProps) {
                   </span>
                 </div>
                 <span className="podium__score">
-                  {team.score} {team.score === 1 ? 'ponto' : 'pontos'}
+                  {formatPoints(team.score)} {team.score === 1 ? 'ponto' : 'pontos'}
                 </span>
               </li>
             );
@@ -119,6 +119,10 @@ function FinalPodium({ onNewGame, store = gameStore }: FinalPodiumProps) {
 
 function countLabel(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function formatPoints(points: number): string {
+  return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(points);
 }
 
 function formatTeamNames(teams: Team[]): string {

@@ -78,4 +78,15 @@ describe('ReadyScreen', () => {
     expect(store.getState().session?.getCurrentRound()?.timer.isRunning).toBe(true);
     expect(onRoundStarted).toHaveBeenCalledOnce();
   });
+
+  it('ends the game before another round begins', () => {
+    const store = readyStore();
+    const onGameEnded = vi.fn();
+    render(<ReadyScreen onGameEnded={onGameEnded} store={store} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /encerrar partida/i }));
+
+    expect(store.getState().session?.status).toBe('FINISHED');
+    expect(onGameEnded).toHaveBeenCalledOnce();
+  });
 });

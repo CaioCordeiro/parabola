@@ -1,7 +1,7 @@
 import type { CatalogRepository } from '../../application/ports/CatalogRepository';
 import { bundledSongPacks } from '../../data/packs';
 import type { Difficulty, SongCard, SongPack } from '../../domain/types';
-import { isYouTubeVideoId } from '../../domain/youtube';
+import { isValidYouTubeStartSeconds, isYouTubeVideoId } from '../../domain/youtube';
 
 const isDifficulty = (value: unknown): value is Difficulty =>
   value === 'EASY' || value === 'MEDIUM' || value === 'HARD';
@@ -30,12 +30,22 @@ function validateCard(value: unknown, packIndex: number, cardIndex: number): Son
   if (value.youtubeVideoId !== undefined && !isYouTubeVideoId(value.youtubeVideoId)) {
     throw new Error(`${location} inválida: identificador do YouTube inválido.`);
   }
+  if (
+    value.youtubeVideoId === undefined
+      ? value.youtubeStartSeconds !== undefined
+      : !isValidYouTubeStartSeconds(value.youtubeStartSeconds)
+  ) {
+    throw new Error(`${location} inválida: tempo de início do trecho do YouTube inválido.`);
+  }
   return {
     id: value.id,
     title: value.title,
     composer: value.composer,
     difficulty: value.difficulty,
     ...(value.youtubeVideoId !== undefined ? { youtubeVideoId: value.youtubeVideoId } : {}),
+    ...(typeof value.youtubeStartSeconds === 'number'
+      ? { youtubeStartSeconds: value.youtubeStartSeconds }
+      : {}),
   };
 }
 
@@ -92,8 +102,12 @@ export class LocalCatalogRepository implements CatalogRepository {
     }
   }
 
-  async getPacks(): Promise<SongPack[]> {
+  getPacksSync(): SongPack[] {
     return this.packs.map(copyPack);
+  }
+
+  async getPacks(): Promise<SongPack[]> {
+    return this.getPacksSync();
   }
 
   async getPacksByIds(ids: string[]): Promise<SongPack[]> {

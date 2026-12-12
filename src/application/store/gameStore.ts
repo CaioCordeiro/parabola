@@ -8,6 +8,7 @@ import {
   migrateGameSessionSnapshot,
   type GameSessionSnapshot,
 } from '../../domain/snapshots';
+import { LocalCatalogRepository } from '../../infrastructure/catalog/LocalCatalogRepository';
 
 export const GAME_SESSION_STORAGE_KEY = 'parabola.game-session';
 
@@ -39,6 +40,7 @@ export interface GameStoreState {
   endActiveRound(): void;
   toggleOutcome(cardId: string): void;
   commitRoundAndAdvance(): void;
+  finishGame(): void;
   clearSession(): void;
 }
 
@@ -50,10 +52,40 @@ function resolveLocalStorage(): StoragePort {
   return storage;
 }
 
+function refreshBundledSongCards(snapshot: GameSessionSnapshot): GameSessionSnapshot {
+  const bundledCards = new Map(
+    new LocalCatalogRepository()
+      .getPacksSync()
+      .flatMap((pack) => pack.cards.map((card) => [card.id, card] as const)),
+  );
+  const refreshCard = (card: GameSessionSnapshot['deck']['drawPile'][number]) => {
+    const bundledCard = bundledCards.get(card.id);
+    return bundledCard ? { ...bundledCard } : card;
+  };
+
+  return {
+    ...snapshot,
+    deck: {
+      drawPile: snapshot.deck.drawPile.map(refreshCard),
+      discardPile: snapshot.deck.discardPile.map(refreshCard),
+    },
+    rounds: snapshot.rounds.map((round) => ({
+      ...round,
+      currentCard: round.currentCard ? refreshCard(round.currentCard) : null,
+      history: round.history.map((action) => ({
+        ...action,
+        card: refreshCard(action.card),
+      })),
+    })),
+  };
+}
+
 function readSession(storage: StoragePort): GameSession | null {
   const serialized = storage.getItem(GAME_SESSION_STORAGE_KEY);
   if (serialized === null) return null;
 
+  let refreshedSnapshot: GameSessionSnapshot;
+  let session: GameSession;
   try {
     const storedSnapshot: unknown = JSON.parse(serialized);
     const snapshot = isGameSessionSnapshot(storedSnapshot)
@@ -62,13 +94,18 @@ function readSession(storage: StoragePort): GameSession | null {
     if (!snapshot) {
       throw new Error('O formato da partida salva é inválido.');
     }
-    return GameSession.fromSnapshot(snapshot);
+    refreshedSnapshot = refreshBundledSongCards(snapshot);
+    session = GameSession.fromSnapshot(refreshedSnapshot);
   } catch (cause) {
     throw new Error(
       'Não foi possível ler a partida salva. Limpe os dados locais para iniciar uma nova partida.',
       { cause },
     );
   }
+  if (JSON.stringify(refreshedSnapshot) !== serialized) {
+    storage.setItem(GAME_SESSION_STORAGE_KEY, JSON.stringify(refreshedSnapshot));
+  }
+  return session;
 }
 
 function serializeSession(session: GameSession): string {
@@ -119,6 +156,7 @@ export function createGameStore(
             maxSkipsPerRound: config.maxSkipsPerRound,
             selectedPackIds: [...config.selectedPackIds],
             difficulty: config.difficulty,
+            youtubeSamplesEnabled: config.youtubeSamplesEnabled,
           });
         });
       },
@@ -139,6 +177,7 @@ export function createGameStore(
             maxSkipsPerRound: config.maxSkipsPerRound,
             selectedPackIds: [...config.selectedPackIds],
             difficulty: config.difficulty,
+            youtubeSamplesEnabled: config.youtubeSamplesEnabled,
           });
           session.teams = teams.map((team) => Team.fromSnapshot(team.toSnapshot()));
           session.startSession(packs);
@@ -209,6 +248,9 @@ export function createGameStore(
       },
       commitRoundAndAdvance() {
         updateSession((session) => session.commitRoundAndAdvance());
+      },
+      finishGame() {
+        updateSession((session) => session.finishGame());
       },
       clearSession() {
         storage.removeItem(GAME_SESSION_STORAGE_KEY);

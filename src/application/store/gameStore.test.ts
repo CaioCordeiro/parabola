@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { GameConfig } from '../../domain/GameConfig';
+import { GameSession } from '../../domain/GameSession';
 import { Player } from '../../domain/Player';
+import { Round } from '../../domain/Round';
 import { Team } from '../../domain/Team';
 import type { SongCard, SongPack } from '../../domain/types';
-import { createGameStore, type StoragePort } from './gameStore';
+import {
+  createGameStore,
+  GAME_SESSION_STORAGE_KEY,
+  type StoragePort,
+} from './gameStore';
 
 class MemoryStorage implements StoragePort {
   private readonly values = new Map<string, string>();
@@ -68,6 +74,56 @@ const setupStore = (storage: MemoryStorage) => {
 };
 
 describe('game store', () => {
+  it('refreshes bundled song metadata in an existing saved game', () => {
+    const storage = new MemoryStorage();
+    const oldSession = new GameSession({
+      id: 'old-session',
+      roomCode: '',
+      mode: 'PASS_AND_PLAY',
+    });
+    const staleCard: SongCard = {
+      id: 'da-lama-ao-caos',
+      title: 'Da Lama ao Caos',
+      composer: 'Piotr Ilitch Tchaikovsky',
+      difficulty: 'MEDIUM',
+      youtubeVideoId: 'jDI5rZCntPc',
+    };
+    const round = new Round({
+      roundNumber: 1,
+      activeTeamId: 'team-one',
+      hummerId: 'player-one',
+      durationSec: 60,
+      maxSkips: 4,
+    });
+    round.currentCard = staleCard;
+    round.history = [{ card: staleCard, outcome: 'GUESSED' }];
+    const snapshot = oldSession.toSnapshot();
+    snapshot.deck.drawPile = [staleCard];
+    snapshot.rounds = [round.toSnapshot()];
+    storage.setItem(GAME_SESSION_STORAGE_KEY, JSON.stringify(snapshot));
+
+    const store = createGameStore(storage);
+    const refreshedCard = store.getState().session?.deck.toSnapshot().drawPile[0];
+    const refreshedRound = store.getState().session?.getCurrentRound();
+
+    expect(refreshedCard).toMatchObject({
+      title: 'Da Lama ao Caos',
+      composer: 'Chico Science',
+      youtubeVideoId: 'I4XBs99nQCc',
+    });
+    expect(refreshedRound?.currentCard).toMatchObject({
+      composer: 'Chico Science',
+      youtubeVideoId: 'I4XBs99nQCc',
+    });
+    expect(refreshedRound?.history[0].card).toMatchObject({
+      composer: 'Chico Science',
+      youtubeVideoId: 'I4XBs99nQCc',
+    });
+    expect(JSON.parse(storage.getItem(GAME_SESSION_STORAGE_KEY) ?? 'null')).toMatchObject({
+      deck: { drawPile: [expect.objectContaining({ composer: 'Chico Science' })] },
+    });
+  });
+
   it('creates a game and advances through round actions', () => {
     const store = setupStore(new MemoryStorage());
 
@@ -80,6 +136,20 @@ describe('game store', () => {
     store.getState().commitRoundAndAdvance();
     expect(store.getState().session?.teams[0].score).toBe(1);
     expect(store.getState().session?.status).toBe('READY');
+  });
+
+  it('persists manual game completion and the final round score', () => {
+    const storage = new MemoryStorage();
+    const store = setupStore(storage);
+    store.getState().startNextRound();
+    store.getState().markGuessed();
+    store.getState().markSkipped();
+
+    store.getState().finishGame();
+
+    expect(store.getState().session?.status).toBe('FINISHED');
+    expect(store.getState().session?.teams[0].score).toBe(1.5);
+    expect(createGameStore(storage).getState().session?.status).toBe('FINISHED');
   });
 
   it('updates configuration only while a session is in the lobby', () => {

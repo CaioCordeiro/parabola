@@ -7,10 +7,15 @@ describe('GameConfig', () => {
 
     expect(config.roundDurationSec).toBe(60);
     expect(config.targetScore).toBe(20);
-    expect(config.maxSkipsPerRound).toBe(3);
+    expect(config.maxSkipsPerRound).toBe(4);
+    expect(config.youtubeSamplesEnabled).toBe(false);
     expect(config.difficulty).toBe('ALL');
     expect(config).not.toHaveProperty('allowMelodyPreview');
     expect(config.selectedPackIds).toEqual([]);
+  });
+
+  it('can enable YouTube samples for a game', () => {
+    expect(new GameConfig({ youtubeSamplesEnabled: true }).youtubeSamplesEnabled).toBe(true);
   });
 
   it('requires a valid duration, target score, skip limit, and at least one pack', () => {

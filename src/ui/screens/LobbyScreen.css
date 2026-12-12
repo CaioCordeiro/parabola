@@ -295,6 +295,25 @@
   gap: 1rem;
 }
 
+.lobby__sample-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+}
+
+.lobby__sample-option input {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0.1rem 0 0;
+  accent-color: #f6a63b;
+}
+
+.lobby__sample-option > span {
+  margin: 0;
+}
+
 .lobby__error,
 .lobby__notice {
   margin: 0;

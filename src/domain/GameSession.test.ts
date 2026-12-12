@@ -128,6 +128,31 @@ describe('GameSession', () => {
     expect(session.getLeaderboard()[0].id).toBe('team-one');
   });
 
+  it('manually finishes a game and commits the active round points once', () => {
+    const session = createSession();
+    session.startSession([testPack]);
+    const round = session.startNextRound();
+    round.markGuessed(session.deck);
+    round.markSkipped(session.deck);
+
+    session.finishGame();
+
+    expect(session.status).toBe('FINISHED');
+    expect(round.timer.isRunning).toBe(false);
+    expect(session.teams[0].score).toBe(1.5);
+    expect(session.rounds).toHaveLength(1);
+  });
+
+  it('manually finishes a game from the ready state without changing the score', () => {
+    const session = createSession();
+    session.startSession([testPack]);
+
+    session.finishGame();
+
+    expect(session.status).toBe('FINISHED');
+    expect(session.teams.every(({ score }) => score === 0)).toBe(true);
+  });
+
   it('returns leaderboard results without changing team order', () => {
     const session = createSession(10);
     session.teams[1].addPoints(2);

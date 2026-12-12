@@ -33,7 +33,11 @@ const pack: SongPack = {
   ),
 };
 
-const activeRoundStore = (maxSkipsPerRound = 1) => {
+const activeRoundStore = (
+  maxSkipsPerRound = 1,
+  youtubeSamplesEnabled = false,
+  withYouTubeSample = false,
+) => {
   const store = createGameStore(new MemoryStorage());
   store.getState().createSession({
     id: 'round-session',
@@ -41,6 +45,7 @@ const activeRoundStore = (maxSkipsPerRound = 1) => {
       selectedPackIds: ['pack'],
       roundDurationSec: 15,
       maxSkipsPerRound,
+      youtubeSamplesEnabled,
     }),
   });
   store.getState().setupLobby(
@@ -48,6 +53,7 @@ const activeRoundStore = (maxSkipsPerRound = 1) => {
       selectedPackIds: ['pack'],
       roundDurationSec: 15,
       maxSkipsPerRound,
+      youtubeSamplesEnabled,
     }),
     [
       new Team({
@@ -63,7 +69,18 @@ const activeRoundStore = (maxSkipsPerRound = 1) => {
         players: [new Player({ id: 'player-two', name: 'Bia' })],
       }),
     ],
-    [pack],
+    [
+      withYouTubeSample
+        ? {
+            ...pack,
+            cards: pack.cards.map((card) => ({
+              ...card,
+              youtubeVideoId: 'dQw4w9WgXcQ',
+              youtubeStartSeconds: 35,
+            })),
+          }
+        : pack,
+    ],
   );
   store.getState().startNextRound();
   return store;
@@ -100,38 +117,77 @@ describe('RoundScreen', () => {
     expect(screen.getByRole('button', { name: /acertou/i })).toBeEnabled();
   });
 
-  it('records an unknown song and draws the next one', () => {
+  it('allows unknown songs without consuming the skip limit', () => {
     const store = activeRoundStore();
     const initialCard = store.getState().session?.getCurrentRound()?.currentCard;
     render(<RoundScreen store={store} />);
 
+    fireEvent.click(screen.getByRole('button', { name: /pular/i }));
+    expect(screen.getByRole('button', { name: /pular/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /não conheço/i })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: /não conheço/i }));
 
     const round = store.getState().session?.getCurrentRound();
-    expect(round?.history[0]).toMatchObject({ card: initialCard, outcome: 'UNKNOWN' });
+    expect(round?.history).toHaveLength(2);
+    expect(round?.history[1].outcome).toBe('UNKNOWN');
     expect(round?.currentCard?.id).not.toBe(initialCard?.id);
   });
 
-  it('loads the official YouTube player only after the user requests a sample', () => {
+  it('ends the game from an active round and commits its score', () => {
     const store = activeRoundStore();
-    const round = store.getState().session?.getCurrentRound();
-    if (!round?.currentCard) throw new Error('Test round did not draw a card.');
-    round.currentCard.youtubeVideoId = 'dQw4w9WgXcQ';
+    store.getState().markGuessed();
+    const onGameEnded = vi.fn();
+    render(<RoundScreen onGameEnded={onGameEnded} store={store} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /encerrar partida/i }));
+
+    expect(store.getState().session?.status).toBe('FINISHED');
+    expect(store.getState().session?.teams[0].score).toBe(1);
+    expect(onGameEnded).toHaveBeenCalledOnce();
+  });
+
+  it('shows and auto-plays a 5-second YouTube sample during an opted-in round', () => {
+    const store = activeRoundStore(1, true, true);
     render(<RoundScreen store={store} />);
 
-    expect(screen.queryByTitle(/youtube/i)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /carregar amostra do youtube/i }));
-
-    expect(screen.getByTitle(/youtube/i)).toHaveAttribute(
+    expect(screen.getByTitle(/sample de 5 segundos do youtube/i)).toHaveAttribute(
       'src',
       expect.stringMatching(/^https:\/\/www\.youtube\.com\/embed\/dQw4w9WgXcQ\?/),
     );
-    expect(screen.getByRole('button', { name: /fechar player do youtube/i })).toBeVisible();
-
-    fireEvent.click(screen.getByRole('button', { name: /fechar player do youtube/i }));
-    expect(screen.queryByTitle(/youtube/i)).not.toBeInTheDocument();
+    const playerUrl = new URL(
+      screen.getByTitle(/sample de 5 segundos do youtube/i).getAttribute('src') ?? '',
+    );
+    expect(playerUrl.searchParams.get('start')).toBe('35');
+    expect(playerUrl.searchParams.get('end')).toBe('40');
+    expect(playerUrl.searchParams.get('autoplay')).toBe('1');
+    expect(screen.getByText(/sample de 5 segundos/i)).toBeVisible();
+    expect(screen.getByRole('heading', { name: /canção/i })).toBeVisible();
+    expect(screen.getByText('Compositor teste')).toBeVisible();
+    expect(screen.getByTitle(/sample de 5 segundos do youtube/i)).toHaveAttribute(
+      'allow',
+      expect.stringContaining('autoplay'),
+    );
     fireEvent.click(screen.getByRole('button', { name: /acertou/i }));
+    expect(screen.getByTitle(/sample de 5 segundos do youtube/i)).toHaveAttribute(
+      'src',
+      expect.stringMatching(/^https:\/\/www\.youtube\.com\/embed\/dQw4w9WgXcQ\?/),
+    );
+  });
+
+  it('does not load a YouTube player when samples were not enabled for the game', () => {
+    const store = activeRoundStore(1, false, true);
+    render(<RoundScreen store={store} />);
+
     expect(screen.queryByTitle(/youtube/i)).not.toBeInTheDocument();
+  });
+
+  it('explains when an opted-in song has no YouTube video linked', () => {
+    render(<RoundScreen store={activeRoundStore(1, true)} />);
+
+    expect(screen.queryByTitle(/youtube/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /esta música não tem vídeo do youtube vinculado/i,
+    );
   });
 
   it('updates the visible countdown as time passes', () => {

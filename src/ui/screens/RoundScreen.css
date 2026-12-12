@@ -151,6 +151,25 @@
   color: #102a2a;
 }
 
+.round__end-game {
+  min-height: 2.75rem;
+  margin: 1rem auto 0;
+  padding: 0.6rem 1rem;
+  border: 1px solid rgb(247 243 232 / 35%);
+  border-radius: 999px;
+  background: transparent;
+  color: #c8d5ca;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.round__end-game:focus-visible {
+  outline: 3px solid #f7f3e8;
+  outline-offset: 4px;
+}
+
 .round__actions button:disabled {
   background: #526461;
   color: #bdc9c4;

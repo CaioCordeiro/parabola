@@ -82,7 +82,7 @@ describe('RoundSummaryScreen', () => {
     expect(screen.getByText('2 acertos')).toBeVisible();
     expect(screen.getByText('1 pulada')).toBeVisible();
     expect(screen.getByText('0 não conhecidas')).toBeVisible();
-    expect(store.getState().session?.getCurrentRound()?.calculateRoundPoints()).toBe(2);
+    expect(store.getState().session?.getCurrentRound()?.calculateRoundPoints()).toBe(2.5);
   });
 
   it('commits corrected points once and continues to the next team', () => {
@@ -92,7 +92,7 @@ describe('RoundSummaryScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /confirmar pontos/i }));
 
-    expect(store.getState().session?.teams[0].score).toBe(1);
+    expect(store.getState().session?.teams[0].score).toBe(1.5);
     expect(store.getState().session?.status).toBe('READY');
     expect(store.getState().session?.currentTeamIndex).toBe(1);
     expect(onContinue).toHaveBeenCalledOnce();
@@ -109,6 +109,18 @@ describe('RoundSummaryScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: /confirmar pontos/i }));
 
     expect(store.getState().session?.status).toBe('FINISHED');
+    expect(onFinished).toHaveBeenCalledOnce();
+  });
+
+  it('ends the game from the summary after committing that round score', () => {
+    const store = summaryStore();
+    const onFinished = vi.fn();
+    render(<RoundSummaryScreen onFinished={onFinished} store={store} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /encerrar partida/i }));
+
+    expect(store.getState().session?.status).toBe('FINISHED');
+    expect(store.getState().session?.teams[0].score).toBe(1.5);
     expect(onFinished).toHaveBeenCalledOnce();
   });
 });

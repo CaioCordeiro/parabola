@@ -50,7 +50,7 @@ export class Round {
   }
 
   canSkip(): boolean {
-    return this.maxSkips < 0 || this.skippedCards.length + this.unknownCards.length < this.maxSkips;
+    return this.maxSkips < 0 || this.skippedCards.length < this.maxSkips;
   }
 
   drawNextCard(deck: SongDeck): SongCard {
@@ -73,7 +73,6 @@ export class Round {
 
   markUnknown(deck: SongDeck): SongCard {
     if (!this.currentCard) throw new Error('Nenhuma carta ativa na rodada.');
-    if (!this.canSkip()) throw new Error('Limite de pulos atingido nesta rodada.');
     this.history.push({ card: this.currentCard, outcome: 'UNKNOWN' });
     return this.drawNextCard(deck);
   }
@@ -85,7 +84,7 @@ export class Round {
   }
 
   calculateRoundPoints(): number {
-    return this.guessedCards.length;
+    return this.guessedCards.length + this.skippedCards.length * 0.5;
   }
 
   toSnapshot(): RoundSnapshot {

@@ -15,6 +15,10 @@ function countLabel(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
 }
 
+function formatPoints(points: number): string {
+  return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(points);
+}
+
 function RoundSummaryScreen({
   onContinue,
   onFinished,
@@ -49,6 +53,18 @@ function RoundSummaryScreen({
         commitError instanceof Error
           ? commitError.message
           : 'Não foi possível confirmar os pontos.',
+      );
+    }
+  };
+
+  const finishGame = () => {
+    setError('');
+    try {
+      store.getState().finishGame();
+      onFinished?.();
+    } catch (endError) {
+      setError(
+        endError instanceof Error ? endError.message : 'Não foi possível encerrar a partida.',
       );
     }
   };
@@ -101,7 +117,7 @@ function RoundSummaryScreen({
 
       <div className="summary__score">
         <span>Pontos desta rodada</span>
-        <strong aria-live="polite">{points}</strong>
+        <strong aria-live="polite">{formatPoints(points)}</strong>
       </div>
 
       <section aria-labelledby="guessed-heading" className="summary__section">
@@ -146,7 +162,10 @@ function RoundSummaryScreen({
         </p>
       )}
       <button className="summary__confirm" onClick={confirmRound} type="button">
-        Confirmar pontos · {points}
+        Confirmar pontos · {formatPoints(points)}
+      </button>
+      <button className="summary__end-game" onClick={finishGame} type="button">
+        Encerrar partida
       </button>
     </main>
   );

@@ -9,61 +9,71 @@
       "id": "da-lama-ao-caos",
       "title": "Da Lama ao Caos",
       "composer": "Chico Science",
-      "difficulty": "MEDIUM"
+      "difficulty": "MEDIUM",
+      "youtubeVideoId": "I4XBs99nQCc"
     },
     {
       "id": "a-praieira",
       "title": "A Praieira",
       "composer": "Chico Science",
-      "difficulty": "EASY"
+      "difficulty": "EASY",
+      "youtubeVideoId": "cR15I9LX5vM"
     },
     {
       "id": "manguetown",
       "title": "Manguetown",
       "composer": "Chico Science",
-      "difficulty": "MEDIUM"
+      "difficulty": "MEDIUM",
+      "youtubeVideoId": "BOU1x6JT13U"
     },
     {
       "id": "maracatu-atomico",
       "title": "Maracatu Atômico",
       "composer": "Jorge Mautner e Nelson Jacobina",
-      "difficulty": "HARD"
+      "difficulty": "HARD",
+      "youtubeVideoId": "KgH6dd7yKKo"
     },
     {
       "id": "a-cidade",
       "title": "A Cidade",
       "composer": "Chico Science",
-      "difficulty": "EASY"
+      "difficulty": "EASY",
+      "youtubeVideoId": "Dee4oB1nZng"
     },
     {
       "id": "samba-makossa",
       "title": "Samba Makossa",
       "composer": "Chico Science",
-      "difficulty": "MEDIUM"
+      "difficulty": "MEDIUM",
+      "youtubeVideoId": "8kT3yZAQS-o"
     },
     {
       "id": "rios-pontes-overdrives",
       "title": "Rios, Pontes & Overdrives",
       "composer": "Chico Science e Fred 04",
-      "difficulty": "HARD"
+      "difficulty": "HARD",
+      "youtubeVideoId": "X-agHJe1hAU"
     },
     {
       "id": "risoflora",
       "title": "Risoflora",
       "composer": "Chico Science",
-      "difficulty": "MEDIUM"
+      "difficulty": "MEDIUM",
+      "youtubeVideoId": "XLSYc5IsgQc"
     },
     {
       "id": "computadores-fazem-arte",
       "title": "Computadores Fazem Arte",
       "composer": "Fred 04",
-      "difficulty": "MEDIUM"
+      "difficulty": "MEDIUM",
+      "youtubeVideoId": "P0NKNNutcVs"
     },
     {
       "id": "meu-esquema",
       "title": "Meu Esquema",
       "composer": "Fred 04",
-      "difficulty": "EASY"
+      "difficulty": "EASY",
+      "youtubeVideoId": "G6IRIg21iXI"
     }
   ]
 }

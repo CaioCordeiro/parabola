@@ -9,61 +9,71 @@
       "id": "ode-a-alegria",
       "title": "Ode à Alegria",
       "composer": "Ludwig van Beethoven",
-      "difficulty": "EASY"
+      "difficulty": "EASY",
+      "youtubeVideoId": "fzyO3fLV5O0"
     },
     {
       "id": "para-elise",
       "title": "Für Elise",
       "composer": "Ludwig van Beethoven",
-      "difficulty": "EASY"
+      "difficulty": "EASY",
+      "youtubeVideoId": "yAsDLGjMhFI"
     },
     {
       "id": "primavera-quatro-estacoes",
       "title": "Primavera (As Quatro Estações)",
       "composer": "Antonio Vivaldi",
-      "difficulty": "MEDIUM"
+      "difficulty": "MEDIUM",
+      "youtubeVideoId": "3LiztfE1X7E"
     },
     {
       "id": "canon-em-re",
       "title": "Cânone em Ré",
       "composer": "Johann Pachelbel",
-      "difficulty": "MEDIUM"
+      "difficulty": "MEDIUM",
+      "youtubeVideoId": "JvNQLJ1_HQ0"
     },
     {
       "id": "pequena-serenata-noturna",
       "title": "Eine kleine Nachtmusik",
       "composer": "Wolfgang Amadeus Mozart",
-      "difficulty": "HARD"
+      "difficulty": "HARD",
+      "youtubeVideoId": "QZWKUszkbXU"
     },
     {
       "id": "toccata-fugue-re-menor",
       "title": "Tocata e Fuga em Ré Menor",
       "composer": "Johann Sebastian Bach",
-      "difficulty": "MEDIUM"
+      "difficulty": "MEDIUM",
+      "youtubeVideoId": "Pi0IuyTS_ic"
     },
     {
       "id": "lago-dos-cisnes",
       "title": "O Lago dos Cisnes",
       "composer": "Piotr Ilitch Tchaikovsky",
-      "difficulty": "EASY"
+      "difficulty": "EASY",
+      "youtubeVideoId": "b4zkDz6CIQA"
     },
     {
       "id": "marcha-turca",
       "title": "Marcha Turca",
       "composer": "Wolfgang Amadeus Mozart",
-      "difficulty": "MEDIUM"
+      "difficulty": "MEDIUM",
+      "youtubeVideoId": "qsoBpBuhb5o"
     },
     {
       "id": "danubio-azul",
       "title": "Danúbio Azul",
       "composer": "Johann Strauss II",
-      "difficulty": "EASY"
+      "difficulty": "EASY",
+      "youtubeVideoId": "IDaJ7rFg66A"
     },
     {
       "id": "voo-besouro",
       "title": "O Voo do Besouro",
       "composer": "Nikolai Rimsky-Korsakov",
-      "difficulty": "HARD"
+      "difficulty": "HARD",
+      "youtubeVideoId": "6TIHBa17bTk"
     }
   ]
 }

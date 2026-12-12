@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { useStore, type StoreApi } from 'zustand';
 import { gameStore } from '../../application/store/useGameStore';
 import type { GameStoreState } from '../../application/store/gameStore';
+import { buildYouTubeEmbedUrl } from '../../domain/youtube';
 import './RoundScreen.css';
 
 interface RoundScreenProps {
   onRoundEnded?: () => void;
+  onGameEnded?: () => void;
   store?: StoreApi<GameStoreState>;
 }
 
@@ -16,10 +18,9 @@ function formatTime(remainingMs: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
-function RoundScreen({ onRoundEnded, store = gameStore }: RoundScreenProps) {
+function RoundScreen({ onRoundEnded, onGameEnded, store = gameStore }: RoundScreenProps) {
   const session = useStore(store, (state) => state.session);
   const [error, setError] = useState('');
-  const [previewCardId, setPreviewCardId] = useState<string | null>(null);
   const round = session?.getCurrentRound() ?? null;
   const isInRound = session?.status === 'IN_ROUND';
   const timerIsRunning = Boolean(isInRound && round?.timer.isRunning);
@@ -55,6 +56,18 @@ function RoundScreen({ onRoundEnded, store = gameStore }: RoundScreenProps) {
     }
   };
 
+  const handleEndGame = () => {
+    setError('');
+    try {
+      store.getState().finishGame();
+      onGameEnded?.();
+    } catch (endError) {
+      setError(
+        endError instanceof Error ? endError.message : 'Não foi possível encerrar a partida.',
+      );
+    }
+  };
+
   if (!session || session.status !== 'IN_ROUND' || !round || !round.currentCard) {
     return (
       <main className="round">
@@ -71,7 +84,7 @@ function RoundScreen({ onRoundEnded, store = gameStore }: RoundScreenProps) {
   const secondsRemaining = Math.ceil(round.timer.remainingMs / 1000);
   const skipsRemaining = round.maxSkips < 0
     ? 'Ilimitados'
-    : `${Math.max(0, round.maxSkips - round.skippedCards.length - round.unknownCards.length)} restantes`;
+    : `${Math.max(0, round.maxSkips - round.skippedCards.length)} restantes`;
 
   return (
     <main className="round">
@@ -95,33 +108,32 @@ function RoundScreen({ onRoundEnded, store = gameStore }: RoundScreenProps) {
           <span>Compositor</span>
           {card.composer}
         </p>
-        {card.youtubeVideoId && (
+        {session.config.youtubeSamplesEnabled && card.youtubeVideoId && (
           <div className="round__youtube">
-            {previewCardId === card.id ? (
-              <>
-                <iframe
-                  allow="encrypted-media; picture-in-picture; web-share"
-                  allowFullScreen
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  src={`https://www.youtube.com/embed/${card.youtubeVideoId}?playsinline=1&origin=${encodeURIComponent(window.location.origin)}`}
-                  title={`Player do YouTube: ${card.title}`}
-                />
-                <button
-                  onClick={() => setPreviewCardId(null)}
-                  type="button"
-                >
-                  Fechar player do YouTube
-                </button>
-              </>
-            ) : (
-              <button
-                onClick={() => setPreviewCardId(card.id)}
-                type="button"
-              >
-                Carregar amostra do YouTube
-              </button>
-            )}
+            <iframe
+              allow="autoplay; encrypted-media; picture-in-picture; web-share"
+              allowFullScreen
+              key={card.id}
+              referrerPolicy="strict-origin-when-cross-origin"
+              src={buildYouTubeEmbedUrl(
+                card.youtubeVideoId,
+                card.youtubeStartSeconds,
+                window.location.origin,
+              )}
+              title={`Sample de 5 segundos do YouTube: ${card.title}`}
+            />
           </div>
+        )}
+        {session.config.youtubeSamplesEnabled && card.youtubeVideoId && (
+          <p className="round__sample-note">
+            Sample de 5 segundos; título e compositor ficam visíveis.
+          </p>
+        )}
+        {session.config.youtubeSamplesEnabled && !card.youtubeVideoId && (
+          <p className="round__sample-note" role="status">
+            Esta música não tem vídeo do YouTube vinculado. Adicione a música a um pool com
+            link do YouTube para reproduzir o sample.
+          </p>
         )}
       </section>
 
@@ -139,17 +151,19 @@ function RoundScreen({ onRoundEnded, store = gameStore }: RoundScreenProps) {
           onClick={() => handleAction('skip')}
           type="button"
         >
-          Pular · {skipsRemaining}
+          Pular · +0,5 ponto · {skipsRemaining}
         </button>
         <button
           className="round__unknown"
-          disabled={!round.canSkip()}
           onClick={() => handleAction('unknown')}
           type="button"
         >
-          Não conheço
+          Não conheço · 0 pontos
         </button>
       </div>
+      <button className="round__end-game" onClick={handleEndGame} type="button">
+        Encerrar partida
+      </button>
       {error && (
         <p className="round__error" role="alert">
           {error}
